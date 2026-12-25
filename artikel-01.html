@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>#01 Pemindai Endpoint API Pertama | Alfikr Lab</title>
+    <style>
+        :root { --bg: #0a0e14; --panel: #111720; --border: #1f2937; --text: #d1d5db; --muted: #8b949e; --accent: #00ff88; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, -apple-system, monospace; background: var(--bg); color: var(--text); padding: 24px; line-height: 1.7; max-width: 780px; margin: 0 auto; }
+        .back { display: inline-block; color: var(--accent); text-decoration: none; font-size: 14px; margin-bottom: 20px; }
+        .back:hover { text-decoration: underline; }
+        article { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 24px; }
+        .date { color: var(--muted); font-size: 13px; }
+        h1 { color: #ffffff; font-size: 22px; margin: 8px 0 16px; line-height: 1.4; }
+        h2 { color: var(--accent); font-size: 16px; margin: 22px 0 10px; }
+        p { margin-bottom: 14px; font-size: 15px; }
+        pre { background: #070a0f; border: 1px solid var(--border); padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; color: #a5d6ff; margin: 14px 0; }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back">← Kembali ke Beranda Lab</a>
+    <article>
+        <span class="date">25 Desember 2026 &bull; Kategori: API Security</span>
+        <h1>#01 Membangun Pemindai Endpoint API Pertama dengan Python di Android</h1>
+        
+        <p>Belajar keamanan siber tidak selalu harus menunggu punya laptop mahal. Hari ini saya berhasil menyiapkan lingkungan pengembangan dan pengujian skrip keamanan langsung dari perangkat Android menggunakan kombinasi <strong>Acode</strong> dan <strong>Termux</strong>.</p>
+        
+        <h2>1. Konsep Dasar</h2>
+        <p>Banyak kebocoran data pada aplikasi modern terjadi karena endpoint API dibiarkan terbuka tanpa autentikasi (seperti kasus <em>Missing Authentication for Critical Function</em>). Untuk memahami cara kerjanya, saya membuat skrip Python sederhana bernama <code>cek_api.py</code> yang membaca daftar jalur dari <code>wordlist.txt</code> dan memeriksa kode status HTTP-nya.</p>
+
+        <h2>2. Potongan Logika Utama</h2>
+        <pre>response = requests.get(url, headers=headers, timeout=5)
+if response.status_code == 200:
+    print(f"[200 OK] {url}")</pre>
+
+        <h2>3. Hasil Uji Coba di Lab Publik</h2>
+        <p>Saat diuji pada API latihan publik seperti <code>reqres.in</code>, skrip berhasil membedakan mana endpoint yang mengembalikan data (200 OK), mana yang dilindungi autentikasi (401 Unauthorized), dan mana yang tidak ditemukan (404 Not Found).</p>
+    </article>
+</body>
+</html>

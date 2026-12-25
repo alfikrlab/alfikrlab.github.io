@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>#02 Pengujian Celah IDOR Multi-Metode (GET, PUT, DELETE) | Alfikr Lab</title>
+    <style>
+        :root { --bg: #0a0e14; --panel: #111720; --border: #1f2937; --text: #d1d5db; --muted: #8b949e; --accent: #00ff88; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, -apple-system, monospace; background: var(--bg); color: var(--text); padding: 24px; line-height: 1.7; max-width: 780px; margin: 0 auto; }
+        .back { display: inline-block; color: var(--accent); text-decoration: none; font-size: 14px; margin-bottom: 20px; }
+        .back:hover { text-decoration: underline; }
+        article { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 24px; }
+        .date { color: var(--muted); font-size: 13px; }
+        h1 { color: #ffffff; font-size: 22px; margin: 8px 0 16px; line-height: 1.4; }
+        h2 { color: var(--accent); font-size: 16px; margin: 22px 0 10px; }
+        p { margin-bottom: 14px; font-size: 15px; }
+        pre { background: #070a0f; border: 1px solid var(--border); padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; color: #a5d6ff; margin: 14px 0; }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back">← Kembali ke Beranda Lab</a>
+    <article>
+        <span class="date">25 Desember 2026 &bull; Kategori: API Security</span>
+        <h1>#02 Menguji Celah IDOR Multi-Metode (Baca, Edit, & Hapus Data Antar-Akun)</h1>
+        
+        <p><strong>IDOR (Insecure Direct Object Reference)</strong> terjadi ketika sebuah aplikasi mengizinkan pengguna mengakses atau memodifikasi objek data milik pengguna lain hanya dengan mengubah nomor ID pada parameter URL tanpa memverifikasi kepemilikan sesi login.</p>
+        
+        <h2>1. Metodologi Uji Aman (2 Akun)</h2>
+        <p>Dalam pengujian keamanan yang etis, peneliti tidak pernah menyentuh data pengguna asli. Pengujian dilakukan dengan menyiapkan dua akun uji coba milik sendiri: <strong>Akun A (Penguji)</strong> dan <strong>Akun B (Target)</strong>, lalu mengirimkan token otorisasi milik Akun A ke endpoint milik Akun B.</p>
+
+        <h2>2. Logika Pengujian Multi-Metode (idor_v3.py)</h2>
+        <p>Skrip Python dikembangkan di Termux untuk menguji tidak hanya pembacaan data (<code>GET</code>), tetapi juga potensi modifikasi (<code>PUT/PATCH</code>) dan penghapusan data (<code>DELETE</code>):</p>
+        <pre>res = requests.request(metode, target_url, headers=headers, json=payload, timeout=10)
+if res.status_code in:
+    print(f"[CELAH KRITIS IDOR!] Server mengizinkan {metode}!")</pre>
+
+        <h2>3. Cara Pencegahan (Mitigasi)</h2>
+        <p>Pengembang wajib memvalidasi identitas pengguna dari token sesi di sisi server sebelum mengeksekusi permintaan, serta menggunakan pengenal acak seperti <strong>UUIDv4</strong> daripada angka berurutan yang mudah ditebak.</p>
+    </article>
+</body>
+</html>

@@ -70,7 +70,8 @@
   <script>
     let cfg = { u: '', r: '', t: '' };
     let db = { posts: [], pages: [], set: { title: 'Alfikr', desc: '' } };
-    const API = 'https://github.com';
+    const API = 'https://' + 'https://github.com' + '/repos';
+    const RAW = 'https://' + 'https://githubusercontent.com';
     const msg = m => { const e = document.getElementById('toast'); e.textContent = m; e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 3000); };
     const hdr = tk => ({ Authorization: tk.startsWith('ghp_') ? `token ${tk}` : `Bearer ${tk}`, Accept: 'application/vnd.github+json' });
     const b64e = s => btoa(unescape(encodeURIComponent(s)));
@@ -134,7 +135,7 @@
       const f = inp.files[0]; if (!f) return; msg('Upload gambar...');
       const r = new FileReader(); r.onload = async () => {
         const fn = `images/${Date.now()}-${f.name.replace(/[^a-zA-Z0-9.]/g, '')}`;
-        if (await putF(fn, r.result.split(',')[1], 'Upload img')) { document.getElementById('p-body').focus(); cmd('insertHTML', `<img src="https://githubusercontent.com{cfg.u}/${cfg.r}/main/${fn}"><br>`); msg('Gambar masuk!'); }
+        if (await putF(fn, r.result.split(',')[1], 'Upload img')) { document.getElementById('p-body').focus(); cmd('insertHTML', `<img src="${RAW}/${cfg.u}/${cfg.r}/main/${fn}"><br>`); msg('Gambar masuk!'); }
       }; r.readAsDataURL(f);
     }
 
@@ -157,4 +158,3 @@
   </script>
 </body>
 </html>
-

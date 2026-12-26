@@ -31,6 +31,8 @@
       line-height: 1.6;
       padding: 20px 16px 40px;
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
     a { color: inherit; text-decoration: none; }
@@ -41,7 +43,22 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .lab-grid {
+      display: flex;
+      flex-direction: column;
       gap: 18px;
+    }
+
+    .lab-side,
+    .lab-main {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
     }
 
     .card {
@@ -73,6 +90,12 @@
       border-radius: 50%;
       background: var(--green);
       box-shadow: 0 0 8px var(--green);
+      animation: pulseDot 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.76); }
     }
 
     .lab-title {
@@ -211,87 +234,117 @@
 
     .lab-footer {
       text-align: center;
-      padding-top: 10px;
+      padding-top: 14px;
+      margin-top: auto;
+      border-top: 1px solid var(--border);
       font-size: 0.78rem;
       color: var(--dim);
     }
 
     .lab-footer a { color: var(--green); }
     .lab-footer a:hover { text-decoration: underline; }
+
+    /* Desktop 2-Column Layout */
+    @media (min-width: 860px) {
+      body {
+        padding: 32px 24px 36px;
+      }
+
+      .container {
+        max-width: 980px;
+        gap: 28px;
+      }
+
+      .lab-grid {
+        display: grid;
+        grid-template-columns: 310px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+
+      .lab-side {
+        position: sticky;
+        top: 24px;
+      }
+    }
   </style>
 </head>
 <body>
   <main class="container">
+    <div class="lab-grid">
 
-    <!-- Header Card -->
-    <section class="card">
-      <div class="status-pill">
-        <span class="status-dot"></span>
-        <span>ONLINE</span>
-      </div>
-      <h1 class="lab-title"><span>&gt;</span> alfikr_lab</h1>
-      <p class="lab-desc">
-        Ruang eksperimen kode HTML, CSS, JavaScript, dan catatan ngoprek template web langsung dari Android.
-      </p>
-      <div class="quick-links">
-        <a class="quick-link" href="https://alfikr.my.id/">&#8594; Blog Utama</a>
-        <a class="quick-link" href="https://github.com/alfikrlab" rel="noopener noreferrer" target="_blank">&#8594; GitHub (@alfikrlab)</a>
-      </div>
-    </section>
+      <!-- Kolom Kiri (Sticky di Desktop) -->
+      <aside class="lab-side">
+        <section class="card">
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            <span>ONLINE</span>
+          </div>
+          <h1 class="lab-title"><span>&gt;</span> alfikr_lab</h1>
+          <p class="lab-desc">
+            Ruang eksperimen kode HTML, CSS, JavaScript, dan catatan ngoprek template web langsung dari Android.
+          </p>
+          <div class="quick-links">
+            <a class="quick-link" href="https://alfikr.my.id/">&#8594; Blog Utama</a>
+            <a class="quick-link" href="https://github.com/alfikrlab" rel="noopener noreferrer" target="_blank">&#8594; GitHub (@alfikrlab)</a>
+          </div>
+        </section>
 
-    <!-- Workspace Spec Card -->
-    <section class="card" aria-label="Informasi Lingkungan Kerja">
-      <div class="spec-row">
-        <span class="spec-key">Host</span>
-        <span class="spec-val">lab.alfikr.my.id</span>
-      </div>
-      <div class="spec-row">
-        <span class="spec-key">Workspace</span>
-        <span class="spec-val">Android + Termux + Acode</span>
-      </div>
-      <div class="spec-row">
-        <span class="spec-key">Fokus</span>
-        <span class="spec-val">Web Dev &amp; UI Lab</span>
-      </div>
-    </section>
+        <section class="card" aria-label="Informasi Lingkungan Kerja">
+          <div class="spec-row">
+            <span class="spec-key">Host</span>
+            <span class="spec-val">lab.alfikr.my.id</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">Workspace</span>
+            <span class="spec-val">Android + Termux + Acode</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">Fokus</span>
+            <span class="spec-val">Web Dev &amp; UI Lab</span>
+          </div>
+        </section>
+      </aside>
 
-    <!-- Filter Chips -->
-    <nav aria-label="Filter Topik" class="filter-bar">
-      <button class="filter-btn active" data-filter="all" type="button">Semua</button>
-      <button class="filter-btn" data-filter="css" type="button">#CSS</button>
-      <button class="filter-btn" data-filter="webdev" type="button">#WebDev</button>
-      <button class="filter-btn" data-filter="blogger" type="button">#Blogger</button>
-    </nav>
+      <!-- Kolom Kanan (Filter & Daftar Artikel) -->
+      <section class="lab-main">
+        <nav aria-label="Filter Topik" class="filter-bar">
+          <button class="filter-btn active" data-filter="all" type="button">Semua</button>
+          <button class="filter-btn" data-filter="css" type="button">#CSS</button>
+          <button class="filter-btn" data-filter="webdev" type="button">#WebDev</button>
+          <button class="filter-btn" data-filter="blogger" type="button">#Blogger</button>
+        </nav>
 
-    <!-- Daftar Eksperimen -->
-    <section class="posts-wrap" id="labPosts">
-      <a class="post-card" data-tags="css webdev blogger" href="artikel-01.html">
-        <div class="post-meta">
-          <time datetime="2026-12-26">26 Des 2026</time>
-          <span class="post-tag">#CSS #Blogger</span>
+        <div class="posts-wrap" id="labPosts">
+          <a class="post-card" data-tags="css webdev blogger" href="artikel-01.html">
+            <div class="post-meta">
+              <time datetime="2026-12-26">26 Des 2026</time>
+              <span class="post-tag">#CSS #Blogger</span>
+            </div>
+            <h2 class="post-title">#01 Eksperimen Desain Dark Neumorphism dengan CSS Murni &#8594;</h2>
+            <p class="post-excerpt">
+              Catatan belajar menyusun palet warna gelap, efek bayangan timbul-tenggelam, dan variabel CSS untuk tampilan template blog.
+            </p>
+          </a>
+
+          <a class="post-card" data-tags="webdev blogger" href="artikel-02.html">
+            <div class="post-meta">
+              <time datetime="2026-12-26">26 Des 2026</time>
+              <span class="post-tag">#WebDev #Termux</span>
+            </div>
+            <h2 class="post-title">#02 Setup Workspace Ngoding Web di Android Pakai Termux &amp; Acode &#8594;</h2>
+            <p class="post-excerpt">
+              Alur praktis menulis, menjalankan server lokal di HP, dan mengelola file HTML statis tanpa harus memakai laptop.
+            </p>
+          </a>
         </div>
-        <h2 class="post-title">#01 Eksperimen Desain Dark Neumorphism dengan CSS Murni &#8594;</h2>
-        <p class="post-excerpt">
-          Catatan belajar menyusun palet warna gelap, efek bayangan timbul-tenggelam, dan variabel CSS untuk tampilan template blog.
-        </p>
-      </a>
+      </section>
 
-      <a class="post-card" data-tags="webdev blogger" href="artikel-02.html">
-        <div class="post-meta">
-          <time datetime="2026-12-26">26 Des 2026</time>
-          <span class="post-tag">#WebDev #Termux</span>
-        </div>
-        <h2 class="post-title">#02 Setup Workspace Ngoding Web di Android Pakai Termux &amp; Acode &#8594;</h2>
-        <p class="post-excerpt">
-          Alur praktis menulis, menjalankan server lokal di HP, dan mengelola file HTML statis tanpa harus memakai laptop.
-        </p>
-      </a>
-    </section>
+    </div>
 
     <footer class="lab-footer">
       &#169; 2026 alfikr_lab &#8226; <a href="https://alfikr.my.id/">Kembali ke Blog Utama</a>
     </footer>
-
   </main>
 
   <script>

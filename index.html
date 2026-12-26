@@ -84,9 +84,13 @@
       const t = document.getElementById('in-tok').value.trim();
       if (!u || !r || !t) return alert('Isi semua kolom!');
       msg('Menghubungkan ke GitHub...');
-      const res = await fetch(`${API}/${u}/${r}`, { headers: hdr(t) });
-      if (!res.ok) return alert(`Gagal (${res.status}). Pastikan Token benar & punya izin repo.`);
-      cfg = { u, r, t }; localStorage.setItem('alfikr_cms', JSON.stringify(cfg)); openApp();
+      try {
+        const res = await fetch(`${API}/${u}/${r}`, { headers: hdr(t) });
+        if (!res.ok) return alert(`Gagal (${res.status}). Pastikan Token benar & punya izin repo.`);
+        cfg = { u, r, t }; localStorage.setItem('alfikr_cms', JSON.stringify(cfg)); openApp();
+      } catch (e) {
+        alert('Error jaringan: ' + e.message);
+      }
     }
 
     function logout() { localStorage.removeItem('alfikr_cms'); location.reload(); }
@@ -153,3 +157,4 @@
   </script>
 </body>
 </html>
+

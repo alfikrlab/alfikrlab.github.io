@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reveal Email — Alfikr Lab</title>
+  <meta
+    name="description"
+    content="Demo dan snippet HTML, CSS, serta JavaScript untuk menyembunyikan alamat email di balik tombol klik agar tidak mudah dipanen bot spam."
+  />
+<meta name="lab-tags" content="webdev blogger" />
+  <meta name="lab-date" content="2026-12-26" />
+  
+  <link rel="canonical" href="https://lab.alfikr.my.id/reveal-email.html" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --code-bg: #020617;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 16px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .back-link:hover { color: var(--text); }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 1.55rem;
+      line-height: 1.3;
+    }
+    .intro {
+      margin: 0 0 24px;
+      color: var(--muted);
+    }
+    .intro a { color: #93c5fd; }
+    h2 {
+      margin: 28px 0 10px;
+      font-size: 1.15rem;
+    }
+    .demo-box {
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      max-width: 420px;
+    }
+    .demo-title {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
+    .demo-desc {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .btn-main {
+      width: 100%;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-main:hover { background: var(--accent-hover); }
+    .email-panel {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px dashed #334155;
+      border-radius: 8px;
+      background: var(--code-bg);
+      text-align: center;
+    }
+    .email-text {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 10px;
+      word-break: break-all;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .btn-sub {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: var(--card);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    pre {
+      margin: 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--code-bg);
+      overflow-x: auto;
+      max-width: 100%;
+      font-size: 0.85rem;
+    }
+    ul {
+      padding-left: 20px;
+      color: var(--muted);
+    }
+    li { margin-bottom: 6px; }
+    code {
+      background: rgba(148, 163, 184, 0.14);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back-link" href="/">← Kembali ke Alfikr Lab</a>
+
+    <h1>Tombol Reveal Email</h1>
+    <p class="intro">
+      Catatan teknis pendamping untuk
+      <a href="https://www.alfikr.my.id/2026/12/kebiasaan-memajang-email-di-halaman.html">artikel kebiasaan memasang email di halaman kontak</a>.
+      Alamat email dirakit lewat JS saat tombol ditekan agar tidak langsung tampil di HTML mentah.
+    </p>
+
+    <section class="demo-box" aria-label="Demo">
+      <h2 class="demo-title">Kirim Email</h2>
+      <p class="demo-desc">Klik tombol untuk memunculkan alamat email contoh.</p>
+      <button type="button" id="btnToggle" class="btn-main" aria-expanded="false">
+        Tampilkan Alamat Email
+      </button>
+      <div id="panelEmail" class="email-panel" hidden>
+        <span id="teksEmail" class="email-text"></span>
+        <div class="actions">
+          <a id="linkMailto" class="btn-sub" href="#">Mailto</a>
+          <button type="button" id="btnSalin" class="btn-sub">Salin</button>
+        </div>
+      </div>
+    </section>
+
+    <h2>Kode</h2>
+    <pre><code>&lt;button type="button" id="btnToggle" aria-expanded="false"&gt;Tampilkan Email&lt;/button&gt;
+&lt;div id="panelEmail" hidden&gt;
+  &lt;span id="teksEmail"&gt;&lt;/span&gt;
+  &lt;a id="linkMailto" href="#"&gt;Mailto&lt;/a&gt;
+  &lt;button type="button" id="btnSalin"&gt;Salin&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+  (function () {
+    const user = "halo";
+    const domain = "alfikr.my.id";
+    const email = user + "@" + domain;
+
+    const btnToggle = document.getElementById("btnToggle");
+    const panel = document.getElementById("panelEmail");
+    const teks = document.getElementById("teksEmail");
+    const mailto = document.getElementById("linkMailto");
+    const salin = document.getElementById("btnSalin");
+
+    btnToggle.addEventListener("click", () => {
+      const buka = panel.hasAttribute("hidden");
+      if (buka) {
+        teks.textContent = email;
+        mailto.href = "mailto:" + email;
+        panel.removeAttribute("hidden");
+        btnToggle.textContent = "Sembunyikan Email";
+        btnToggle.setAttribute("aria-expanded", "true");
+      } else {
+        panel.setAttribute("hidden", "");
+        btnToggle.textContent = "Tampilkan Email";
+        btnToggle.setAttribute("aria-expanded", "false");
+        salin.textContent = "Salin";
+      }
+    });
+
+    salin.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(email);
+      salin.textContent = "Tersalin";
+      setTimeout(() => { salin.textContent = "Salin"; }, 1800);
+    });
+  })();
+&lt;/script&gt;</code></pre>
+
+    <h2>Catatan Singkat</h2>
+    <ul>
+      <li>Ganti <code>user</code> dan <code>domain</code> sebelum dipakai.</li>
+      <li>Efektif untuk scraper HTML statis, tapi bot yang menjalankan JS tetap bisa mendeteksi.</li>
+    </ul>
+  </main>
+
+  <script>
+    (function () {
+      const user = "halo";
+      const domain = "alfikr.my.id";
+      const email = user + "@" + domain;
+
+      const btnToggle = document.getElementById("btnToggle");
+      const panel = document.getElementById("panelEmail");
+      const teks = document.getElementById("teksEmail");
+      const mailto = document.getElementById("linkMailto");
+      const salin = document.getElementById("btnSalin");
+
+      btnToggle.addEventListener("click", () => {
+        const buka = panel.hasAttribute("hidden");
+        if (buka) {
+          teks.textContent = email;
+          mailto.href = "mailto:" + email;
+          panel.removeAttribute("hidden");
+          btnToggle.textContent = "Sembunyikan Alamat Email";
+          btnToggle.setAttribute("aria-expanded", "true");
+        } else {
+          panel.setAttribute("hidden", "");
+          btnToggle.textContent = "Tampilkan Alamat Email";
+          btnToggle.setAttribute("aria-expanded", "false");
+          salin.textContent = "Salin";
+        }
+      });
+
+      salin.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(email);
+          salin.textContent = "Tersalin";
+          setTimeout(() => { salin.textContent = "Salin"; }, 1800);
+        } catch {
+          salin.textContent = "Gagal";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

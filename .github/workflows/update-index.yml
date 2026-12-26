@@ -1,0 +1,78 @@
+name: Update Lab Index
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "*.html"
+      - "!index.html"
+
+permissions:
+  contents: write
+
+jobs:
+  build-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate post cards in index.html
+        run: |
+          python3 - <<'EOF'
+          import glob, re, html
+          from datetime import datetime
+
+          BULAN = ["", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
+
+          files = sorted(f for f in glob.glob("*.html") if f != "index.html")
+          cards = []
+          for f in files:
+              content = open(f, encoding="utf-8", errors="ignore").read()
+
+              m_title = re.search(r"<title>(.*?)</title>", content, re.S | re.I)
+              title = html.unescape(m_title.group(1)).strip() if m_title else f
+              title = re.sub(r"\s*[—–-]\s*Alfikr[ _]Lab$", "", title, flags=re.I)
+
+              m_desc = re.search(r'<meta[^>]+name=["\']description["\'][^>]+content=["\'](.*?)["\']', content, re.S | re.I)
+              desc = html.unescape(m_desc.group(1)).strip() if m_desc else "Catatan eksperimen dan kode."
+
+              m_tags = re.search(r'<meta[^>]+name=["\']lab-tags["\'][^>]+content=["\'](.*?)["\']', content, re.S | re.I)
+              tags_raw = m_tags.group(1).strip().lower() if m_tags else "webdev"
+              tag_label = " ".join(f"#{t.capitalize()}" for t in tags_raw.split())
+
+              m_date = re.search(r'<meta[^>]+name=["\']lab-date["\'][^>]+content=["\'](\d{4}-\d{2}-\d{2})["\']', content, re.I)
+              if m_date:
+                  iso = m_date.group(1)
+                  dt = datetime.strptime(iso, "%Y-%m-%d")
+                  tgl = f"{dt.day} {BULAN[dt.month]} {dt.year}"
+              else:
+                  iso = "2026-12-26"
+                  tgl = "26 Des 2026"
+
+              cards.append(f'''          <a class="post-card" data-tags="{html.escape(tags_raw)}" href="{f}">
+            <div class="post-meta">
+              <time datetime="{iso}">{tgl}</time>
+              <span class="post-tag">{html.escape(tag_label)}</span>
+            </div>
+            <h2 class="post-title">{html.escape(title)} &#8594;</h2>
+            <p class="post-excerpt">{html.escape(desc)}</p>
+          </a>''')
+
+          block = "<!-- AUTO-LAB:START -->\n" + "\n\n".join(cards) + "\n          <!-- AUTO-LAB:END -->"
+          idx = open("index.html", encoding="utf-8").read()
+          new_idx, count = re.subn(
+              r"<!-- AUTO-LAB:START -->.*?<!-- AUTO-LAB:END -->",
+              block,
+              idx,
+              flags=re.S
+          )
+          if count == 0:
+              raise SystemExit("Penanda AUTO-LAB tidak ditemukan di index.html")
+          open("index.html", "w", encoding="utf-8").write(new_idx)
+          EOF
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet || (git add index.html && git commit -m "chore: update lab index" && git push)

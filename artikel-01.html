@@ -1,41 +1,210 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>#01 Pemindai Endpoint API Pertama | Alfikr Lab</title>
-    <style>
-        :root { --bg: #0a0e14; --panel: #111720; --border: #1f2937; --text: #d1d5db; --muted: #8b949e; --accent: #00ff88; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: system-ui, -apple-system, monospace; background: var(--bg); color: var(--text); padding: 24px; line-height: 1.7; max-width: 780px; margin: 0 auto; }
-        .back { display: inline-block; color: var(--accent); text-decoration: none; font-size: 14px; margin-bottom: 20px; }
-        .back:hover { text-decoration: underline; }
-        article { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 24px; }
-        .date { color: var(--muted); font-size: 13px; }
-        h1 { color: #ffffff; font-size: 22px; margin: 8px 0 16px; line-height: 1.4; }
-        h2 { color: var(--accent); font-size: 16px; margin: 22px 0 10px; }
-        p { margin-bottom: 14px; font-size: 15px; }
-        pre { background: #070a0f; border: 1px solid var(--border); padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; color: #a5d6ff; margin: 14px 0; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090d16" />
+  <title>#01 Eksperimen Desain Dark Neumorphism dengan CSS Murni — alfikr_lab</title>
+  <meta name="description" content="Catatan belajar membuat efek desain dark neumorphism menggunakan CSS variabel dan box-shadow tanpa framework tambahan." />
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #0f1623;
+      --code-bg: #080c14;
+      --border: rgba(255, 255, 255, 0.08);
+      --green: #22c55e;
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --dim: #94a3b8;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      line-height: 1.72;
+      padding: 20px 16px 40px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--green);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 20px;
+    }
+
+    .meta {
+      font-size: 0.78rem;
+      color: var(--dim);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 1.32rem;
+      line-height: 1.38;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: 0.98rem;
+      color: var(--green);
+      margin: 22px 0 8px;
+    }
+
+    p {
+      font-size: 0.91rem;
+      margin-bottom: 12px;
+    }
+
+    ul {
+      margin: 0 0 14px 20px;
+      font-size: 0.9rem;
+    }
+
+    li { margin-bottom: 6px; }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #e2e8f0;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      margin: 10px 0 16px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+
+    /* Demo Box Neumorphism */
+    .demo-stage {
+      background: #131519;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 16px;
+      margin: 12px 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .neo-demo-btn {
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: #16181d;
+      color: #38bdf8;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 5px 5px 12px #0a0b0d, -4px -4px 10px #20232b;
+      transition: all 0.2s ease;
+    }
+
+    .neo-demo-btn.pressed {
+      box-shadow: inset 3px 3px 7px #0b0c0e, inset -2px -2px 6px #1e2128;
+      color: #22c55e;
+    }
+  </style>
 </head>
 <body>
-    <a href="index.html" class="back">← Kembali ke Beranda Lab</a>
-    <article>
-        <span class="date">25 Desember 2026 &bull; Kategori: API Security</span>
-        <h1>#01 Membangun Pemindai Endpoint API Pertama dengan Python di Android</h1>
-        
-        <p>Belajar keamanan siber tidak selalu harus menunggu punya laptop mahal. Hari ini saya berhasil menyiapkan lingkungan pengembangan dan pengujian skrip keamanan langsung dari perangkat Android menggunakan kombinasi <strong>Acode</strong> dan <strong>Termux</strong>.</p>
-        
-        <h2>1. Konsep Dasar</h2>
-        <p>Banyak kebocoran data pada aplikasi modern terjadi karena endpoint API dibiarkan terbuka tanpa autentikasi (seperti kasus <em>Missing Authentication for Critical Function</em>). Untuk memahami cara kerjanya, saya membuat skrip Python sederhana bernama <code>cek_api.py</code> yang membaca daftar jalur dari <code>wordlist.txt</code> dan memeriksa kode status HTTP-nya.</p>
+  <main class="container">
+    <a class="back-link" href="index.html">&#8592; Kembali ke Beranda Lab</a>
 
-        <h2>2. Potongan Logika Utama</h2>
-        <pre>response = requests.get(url, headers=headers, timeout=5)
-if response.status_code == 200:
-    print(f"[200 OK] {url}")</pre>
+    <article class="article-card">
+      <div class="meta">26 Desember 2026 &#8226; Kategori: CSS &amp; UI Lab</div>
+      <h1>#01 Eksperimen Desain Dark Neumorphism dengan CSS Murni</h1>
 
-        <h2>3. Hasil Uji Coba di Lab Publik</h2>
-        <p>Saat diuji pada API latihan publik seperti <code>reqres.in</code>, skrip berhasil membedakan mana endpoint yang mengembalikan data (200 OK), mana yang dilindungi autentikasi (401 Unauthorized), dan mana yang tidak ditemukan (404 Not Found).</p>
+      <p>
+        Saat ngoprek template blog langsung dari HP, salah satu gaya antarmuka yang menarik dicoba adalah <strong>Dark Neumorphism</strong>. Konsepnya membuat kartu dan tombol terlihat seperti menyatu dengan latar belakang, hanya mengandalkan permainan cahaya dan bayangan halus.
+      </p>
+
+      <h2>1. Konsep Dasar Dua Arah Bayangan</h2>
+      <p>
+        Berbeda dengan efek bayangan biasa yang hanya memakai satu sisi gelap, neumorphism menggabungkan <strong>dua <code>box-shadow</code> sekaligus</strong>:
+      </p>
+      <ul>
+        <li><strong>Sisi kanan-bawah:</strong> bayangan lebih gelap dari warna latar untuk memberi kesan kedalaman.</li>
+        <li><strong>Sisi kiri-atas:</strong> cahaya lembut sedikit lebih terang dari warna latar agar elemen tampak terangkat.</li>
+        <li><strong>Efek tekan (<code>inset</code>):</strong> membalik bayangan ke bagian dalam kotak ketika tombol sedang aktif.</li>
+      </ul>
+
+      <h2>2. Potongan Kode CSS Utama</h2>
+      <p>
+        Dengan memanfaatkan CSS Custom Properties (variabel), warna tema gelap dan terang bisa diganti dengan cepat tanpa mengubah ulang semua komponen:
+      </p>
+      <pre>:root {
+  --bg-card: #16181d;
+  --shadow-dark: #0a0b0d;
+  --shadow-light: #20232b;
+}
+
+.neo-card {
+  background: var(--bg-card);
+  border-radius: 16px;
+  box-shadow:
+    6px 6px 14px var(--shadow-dark),
+    -4px -4px 12px var(--shadow-light);
+}</pre>
+
+      <h2>3. Demo Mini Langsung &amp; Catatan</h2>
+      <p>
+        Coba klik tombol di bawah untuk melihat perbedaan bayangan timbul dan efek <code>inset</code> saat ditekan:
+      </p>
+      <div class="demo-stage">
+        <button class="neo-demo-btn" id="demoBtn" type="button">Klik untuk Uji Efek Inset</button>
+      </div>
+      <p>
+        Dari hasil eksperimen di layar HP, kontras antar warna gelap tidak boleh terlalu ekstrem. Menambahkan garis tepi tipis <code>rgba(255, 255, 255, 0.06)</code> membantu batas kartu tetap jelas di layar dengan kecerahan rendah.
+      </p>
     </article>
+  </main>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('demoBtn');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var active = btn.classList.toggle('pressed');
+        btn.textContent = active ? 'Status: Efek Inset Aktif' : 'Klik untuk Uji Efek Inset';
+      });
+    })();
+  </script>
 </body>
 </html>

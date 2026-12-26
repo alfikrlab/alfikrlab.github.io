@@ -1,42 +1,144 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>#02 Pengujian Celah IDOR Multi-Metode (GET, PUT, DELETE) | Alfikr Lab</title>
-    <style>
-        :root { --bg: #0a0e14; --panel: #111720; --border: #1f2937; --text: #d1d5db; --muted: #8b949e; --accent: #00ff88; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: system-ui, -apple-system, monospace; background: var(--bg); color: var(--text); padding: 24px; line-height: 1.7; max-width: 780px; margin: 0 auto; }
-        .back { display: inline-block; color: var(--accent); text-decoration: none; font-size: 14px; margin-bottom: 20px; }
-        .back:hover { text-decoration: underline; }
-        article { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 24px; }
-        .date { color: var(--muted); font-size: 13px; }
-        h1 { color: #ffffff; font-size: 22px; margin: 8px 0 16px; line-height: 1.4; }
-        h2 { color: var(--accent); font-size: 16px; margin: 22px 0 10px; }
-        p { margin-bottom: 14px; font-size: 15px; }
-        pre { background: #070a0f; border: 1px solid var(--border); padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; color: #a5d6ff; margin: 14px 0; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090d16" />
+  <title>#02 Setup Workspace Ngoding Web di Android Pakai Termux &amp; Acode — alfikr_lab</title>
+  <meta name="description" content="Alur kerja praktis membuat halaman web statis, melakukan preview lokal, dan mengelola kode HTML di Android menggunakan Termux dan Acode." />
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #0f1623;
+      --code-bg: #080c14;
+      --border: rgba(255, 255, 255, 0.08);
+      --green: #22c55e;
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --dim: #94a3b8;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      line-height: 1.72;
+      padding: 20px 16px 40px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--green);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 20px;
+    }
+
+    .meta {
+      font-size: 0.78rem;
+      color: var(--dim);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 1.32rem;
+      line-height: 1.38;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: 0.98rem;
+      color: var(--green);
+      margin: 22px 0 8px;
+    }
+
+    p {
+      font-size: 0.91rem;
+      margin-bottom: 12px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #e2e8f0;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      margin: 10px 0 16px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+  </style>
 </head>
 <body>
-    <a href="index.html" class="back">← Kembali ke Beranda Lab</a>
-    <article>
-        <span class="date">25 Desember 2026 &bull; Kategori: API Security</span>
-        <h1>#02 Menguji Celah IDOR Multi-Metode (Baca, Edit, & Hapus Data Antar-Akun)</h1>
-        
-        <p><strong>IDOR (Insecure Direct Object Reference)</strong> terjadi ketika sebuah aplikasi mengizinkan pengguna mengakses atau memodifikasi objek data milik pengguna lain hanya dengan mengubah nomor ID pada parameter URL tanpa memverifikasi kepemilikan sesi login.</p>
-        
-        <h2>1. Metodologi Uji Aman (2 Akun)</h2>
-        <p>Dalam pengujian keamanan yang etis, peneliti tidak pernah menyentuh data pengguna asli. Pengujian dilakukan dengan menyiapkan dua akun uji coba milik sendiri: <strong>Akun A (Penguji)</strong> dan <strong>Akun B (Target)</strong>, lalu mengirimkan token otorisasi milik Akun A ke endpoint milik Akun B.</p>
+  <main class="container">
+    <a class="back-link" href="index.html">&#8592; Kembali ke Beranda Lab</a>
 
-        <h2>2. Logika Pengujian Multi-Metode (idor_v3.py)</h2>
-        <p>Skrip Python dikembangkan di Termux untuk menguji tidak hanya pembacaan data (<code>GET</code>), tetapi juga potensi modifikasi (<code>PUT/PATCH</code>) dan penghapusan data (<code>DELETE</code>):</p>
-        <pre>res = requests.request(metode, target_url, headers=headers, json=payload, timeout=10)
-if res.status_code in:
-    print(f"[CELAH KRITIS IDOR!] Server mengizinkan {metode}!")</pre>
+    <article class="article-card">
+      <div class="meta">26 Desember 2026 &#8226; Kategori: WebDev &amp; Termux</div>
+      <h1>#02 Setup Workspace Ngoding Web di Android Pakai Termux &amp; Acode</h1>
 
-        <h2>3. Cara Pencegahan (Mitigasi)</h2>
-        <p>Pengembang wajib memvalidasi identitas pengguna dari token sesi di sisi server sebelum mengeksekusi permintaan, serta menggunakan pengenal acak seperti <strong>UUIDv4</strong> daripada angka berurutan yang mudah ditebak.</p>
+      <p>
+        Belajar HTML, CSS, dan JavaScript tidak selalu harus menunggu berada di depan laptop. Dengan mengombinasikan aplikasi editor <strong>Acode</strong> dan terminal <strong>Termux</strong>, ponsel Android sudah cukup nyaman dipakai untuk merakit tampilan web statis maupun menguji perubahan template.
+      </p>
+
+      <h2>1. Struktur Folder Proyek Sederhana</h2>
+      <p>
+        Agar file eksperimen tidak tercampur dengan file pribadi di penyimpanan HP, biasakan membuat satu folder khusus proyek dan membukanya lewat Acode:
+      </p>
+      <pre>alfikr-lab/
+├── index.html
+├── artikel-01.html
+└── artikel-02.html</pre>
+
+      <h2>2. Menjalankan Server Lokal di Termux</h2>
+      <p>
+        Daripada membuka file HTML langsung lewat file manager (yang kadang membatasi fungsi JavaScript tertentu), kita bisa menjalankan server HTTP bawaan Python langsung dari folder proyek di Termux:
+      </p>
+      <pre>cd ~/alfikr-lab
+python -m http.server 8080</pre>
+      <p>
+        Setelah server berjalan, buka browser di HP lalu akses alamat <code>http://127.0.0.1:8080</code>. Setiap kali selesai mengedit kode di Acode, cukup refresh browser untuk melihat hasilnya secara langsung.
+      </p>
+
+      <h2>3. Catatan Workflow Push ke GitHub</h2>
+      <p>
+        Jika proyek lab sudah terhubung dengan repositori GitHub, perubahan baru bisa langsung dikirim dari Termux menggunakan perintah <code>git add .</code>, <code>git commit</code>, dan <code>git push</code>. Alur ringan ini memudahkan saya bereksperimen kapan saja tanpa perlu perangkat berat.
+      </p>
     </article>
+  </main>
 </body>
 </html>

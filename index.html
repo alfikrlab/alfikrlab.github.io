@@ -33,11 +33,11 @@
 </head>
 <body>
   <div id="v-login" class="box">
-    <h2 style="color:var(--p);margin-bottom:.4rem;">Login Alfikr CMS</h2>
-    <p style="font-size:.88rem;color:#555;margin-bottom:1.2rem;">Gunakan Classic Token (ghp_) atau Fine-Grained Token.</p>
+    <h2 style="color:var(--p);margin-bottom:.4rem;">Login Alfikr CMS v2</h2>
+    <p style="font-size:.88rem;color:#555;margin-bottom:1.2rem;">Masukkan Classic Token (ghp_) kamu.</p>
     <label>Username GitHub</label><input id="in-user" value="alfikrlab">
     <label>Nama Repository</label><input id="in-repo" value="alfikrlab.github.io">
-    <label>GitHub Token</label><input type="password" id="in-tok" placeholder="ghp_xxxxxxxxxxxx">
+    <label>GitHub Classic Token</label><input type="password" id="in-tok" placeholder="ghp_xxxxxxxxxxxx">
     <button class="btn" style="width:100%;" onclick="login()">Masuk ke Dashboard</button>
   </div>
 
@@ -70,9 +70,8 @@
   <script>
     let cfg = { u: '', r: '', t: '' };
     let db = { posts: [], pages: [], set: { title: 'Alfikr', desc: '' } };
-        const API = 'https://' + ['api', 'github', 'com'].join('.') + '/repos';
+    const API = 'https://' + ['api', 'github', 'com'].join('.') + '/repos';
     const RAW = 'https://' + ['raw', 'githubusercontent', 'com'].join('.');
-
     const msg = m => { const e = document.getElementById('toast'); e.textContent = m; e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 3000); };
     const hdr = tk => ({ Authorization: tk.startsWith('ghp_') ? `token ${tk}` : `Bearer ${tk}`, Accept: 'application/vnd.github+json' });
     const b64e = s => btoa(unescape(encodeURIComponent(s)));

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Alfikr CMS</title>
+  <style>
+    :root { --primary: #ff5722; --primary-dark: #e64a19; --bg: #f4f6f8; --card: #ffffff; --text: #1f2937; --border: #e5e7eb; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); }
+    .login-box { max-width: 420px; margin: 3rem auto; background: var(--card); padding: 2rem; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    .login-box h2 { color: var(--primary); margin-bottom: 0.5rem; }
+    .login-box p { font-size: 0.9rem; color: #555; margin-bottom: 1.5rem; }
+    .topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 0.9rem 1.2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 20; }
+    .topbar h1 { font-size: 1.15rem; color: var(--primary); }
+    .layout { display: flex; min-height: calc(100vh - 56px); }
+    .sidebar { width: 220px; background: var(--card); border-right: 1px solid var(--border); padding: 1rem 0.6rem; flex-shrink: 0; }
+    .menu-btn { display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; border: none; background: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600; color: #4b5563; cursor: pointer; margin-bottom: 4px; }
+    .menu-btn.active, .menu-btn:hover { background: #fff3e0; color: var(--primary); }
+    .content { flex: 1; padding: 1.2rem; max-width: 900px; }
+    .card { background: var(--card); padding: 1.3rem; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 1rem; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 0.35rem; color: #374151; }
+    input[type="text"], input[type="password"], textarea { width: 100%; padding: 0.7rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.95rem; margin-bottom: 1rem; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 0.7rem 1.2rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.92rem; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-sec { background: #e5e7eb; color: #1f2937; }
+    .btn-del { background: #fee2e2; color: #b91c1c; padding: 0.45rem 0.8rem; font-size: 0.82rem; }
+    .btn-edit { background: #e0f2fe; color: #0369a1; padding: 0.45rem 0.8rem; font-size: 0.82rem; margin-right: 6px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 5px; background: #f9fafb; padding: 8px; border: 1px solid #d1d5db; border-bottom: none; border-radius: 8px 8px 0 0; }
+    .toolbar button { padding: 5px 10px; border: 1px solid #d1d5db; background: #fff; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+    .editor-area { min-height: 240px; border: 1px solid #d1d5db; border-radius: 0 0 8px 8px; padding: 1rem; background: #fff; margin-bottom: 1rem; outline: none; line-height: 1.6; }
+    .editor-area img { max-width: 100%; border-radius: 6px; }
+    .item-row { display: flex; justify-content: space-between; align-items: center; padding: 0.9rem 0; border-bottom: 1px solid var(--border); gap: 10px; }
+    .item-row:last-child { border-bottom: none; }
+    .status-toast { position: fixed; bottom: 20px; right: 20px; background: #1f2937; color: #fff; padding: 0.8rem 1.2rem; border-radius: 8px; font-size: 0.9rem; display: none; z-index: 50; }
+    @media (max-width: 768px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; display: flex; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 0.5rem; gap: 4px; }
+      .menu-btn { white-space: nowrap; width: auto; padding: 0.55rem 0.9rem; margin-bottom: 0; font-size: 0.88rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="login-view" class="login-box">
+    <h2>Login Alfikr CMS</h2>
+    <p>Masukkan detail repository GitHub dan Token Pribadi. Data disimpan aman hanya di browser HP ini.</p>
+    <label>Username GitHub</label>
+    <input type="text" id="gh-owner" placeholder="contoh: username-github">
+    <label>Nama Repository Subdomain</label>
+    <input type="text" id="gh-repo" placeholder="contoh: nama-repo">
+    <label>GitHub Personal Access Token (Fine-Grained)</label>
+    <input type="password" id="gh-token" placeholder="github_pat_xxxxxxxxxxxx">
+    <button class="btn" style="width:100%;" onclick="doLogin()">Masuk ke Dashboard</button>
+  </div>
+
+  <div id="dashboard-view" style="display:none;">
+    <div class="topbar">
+      <h1>Alfikr CMS</h1>
+      <div>
+        <a href="index.html" target="_blank" style="text-decoration:none; color:#ff5722; font-weight:600; font-size:0.9rem; margin-right:12px;">Lihat Blog &nearr;</a>
+        <button class="btn btn-sec" style="padding:0.4rem 0.8rem; font-size:0.82rem;" onclick="logout()">Keluar</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <button class="menu-btn active" onclick="switchTab('posts', this)">&#128221; Postingan</button>
+        <button class="menu-btn" onclick="switchTab('editor', this)">&#10133; Tulis Artikel</button>
+        <button class="menu-btn" onclick="switchTab('pages', this)">&#128196; Halaman Statis</button>
+        <button class="menu-btn" onclick="switchTab('theme', this)">&#127912; Tema & Upload</button>
+        <button class="menu-btn" onclick="switchTab('settings', this)">&#9881; Pengaturan</button>
+      </aside>
+
+      <main class="content">
+        <section id="tab-posts" class="tab-sec">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+              <h3>Semua Postingan</h3>
+              <button class="btn" onclick="openNewPost()">+ Postingan Baru</button>
+            </div>
+            <div id="posts-list">Memuat data...</div>
+          </div>
+        </section>
+
+        <section id="tab-editor" class="tab-sec" style="display:none;">
+          <div class="card">
+            <h3 id="editor-heading" style="margin-bottom:1rem;">Tulis Artikel Baru</h3>
+            <input type="hidden" id="edit-post-id">
+            <label>Judul Artikel</label>
+            <input type="text" id="post-title" placeholder="Masukkan judul artikel...">
+            <label>Label / Kategori</label>
+            <input type="text" id="post-label" placeholder="contoh: Tutorial, Catatan, Teknologi">
+            <label>Isi Artikel</label>
+            <div class="toolbar">
+              <button type="button" onclick="execCmd('bold')"><b>B</b></button>
+              <button type="button" onclick="execCmd('italic')"><i>I</i></button>
+              <button type="button" onclick="execCmd('underline')"><u>U</u></button>
+              <button type="button" onclick="execCmd('formatBlock', 'H2')">H2</button>
+              <button type="button" onclick="execCmd('insertUnorderedList')">&bull; List</button>
+              <button type="button" onclick="insertLink()">&#128279; Link</button>
+              <label style="margin:0; padding:5px 10px; border:1px solid #d1d5db; background:#fff; border-radius:5px; cursor:pointer; font-size:0.85rem;">
+                &#128247; Upload Gambar
+                <input type="file" accept="image/*" style="display:none;" onchange="uploadImageToEditor(this)">
+              </label>
+            </div>
+            <div id="post-content" class="editor-area" contenteditable="true"></div>
+            <button class="btn" onclick="savePost()">Publikasikan Artikel</button>
+            <button class="btn btn-sec" onclick="switchTab('posts', document.querySelectorAll('.menu-btn')[0])">Batal</button>
+          </div>
+        </section>
+
+        <section id="tab-pages" class="tab-sec" style="display:none;">
+          <div class="card">
+            <h3 style="margin-bottom:1rem;">Tambah / Edit Halaman</h3>
+            <input type="hidden" id="edit-page-id">
+            <label>Judul Halaman</label>
+            <input type="text" id="page-title" placeholder="contoh: Tentang Kami / Kontak">
+            <label>Isi Halaman (Mendukung Teks & HTML)</label>
+            <textarea id="page-content" rows="6" placeholder="Tulis isi halaman di sini..."></textarea>
+            <button class="btn" onclick="savePage()">Simpan Halaman</button>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:0.8rem;">Daftar Halaman Aktif</h3>
+            <div id="pages-list">Memuat halaman...</div>
+          </div>
+        </section>
+
+        <section id="tab-theme" class="tab-sec" style="display:none;">
+          <div class="card">
+            <h3 style="margin-bottom:0.5rem;">Upload Template HTML Baru</h3>
+            <p style="font-size:0.88rem; color:#555; margin-bottom:1rem;">Unggah file <code>.html</code> dari HP untuk mengganti tampilan utama blog (<code>index.html</code>).</p>
+            <input type="file" accept=".html" id="template-file" style="margin-bottom:1rem;"><br>
+            <button class="btn" onclick="uploadTemplate()">Pasang Template Sekarang</button>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:0.5rem;">Edit HTML Tema Langsung (index.html)</h3>
+            <button class="btn btn-sec" style="margin-bottom:0.8rem;" onclick="loadThemeCode()">Muat Kode index.html</button>
+            <textarea id="theme-code" rows="12" style="font-family:monospace; font-size:0.85rem;"></textarea>
+            <button class="btn" onclick="saveThemeCode()">Simpan Perubahan Tema</button>
+          </div>
+        </section>
+
+        <section id="tab-settings" class="tab-sec" style="display:none;">
+          <div class="card">
+            <h3 style="margin-bottom:1rem;">Pengaturan Dasar Alfikr</h3>
+            <label>Judul Utama Blog</label>
+            <input type="text" id="set-title" value="Alfikr">
+            <label>Deskripsi Singkat</label>
+            <input type="text" id="set-desc" placeholder="Catatan dan artikel pilihan">
+            <button class="btn" onclick="saveSettings()">Simpan Pengaturan</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div id="toast" class="status-toast"></div>
+  <script>
+    let creds = { owner: '', repo: '', token: '' };
+    let state = { posts: [], pages: [], settings: { title: 'Alfikr', desc: '' } };
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3200);
+    }
+
+    window.onload = () => {
+      const saved = localStorage.getItem('cms_creds');
+      if (saved) { creds = JSON.parse(saved); showDashboard(); }
+    };
+
+    async function doLogin() {
+      const owner = document.getElementById('gh-owner').value.trim();
+      const repo = document.getElementById('gh-repo').value.trim();
+      const token = document.getElementById('gh-token').value.trim();
+      if (!owner || !repo || !token) return alert('Semua kolom wajib diisi!');
+      toast('Memeriksa akses ke GitHub...');
+      const res = await fetch(`https://github.com{owner}/${repo}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) return alert('Login gagal! Cek Username, Nama Repo, dan Token.');
+      creds = { owner, repo, token };
+      localStorage.setItem('cms_creds', JSON.stringify(creds));
+      showDashboard();
+    }
+
+    function logout() { localStorage.removeItem('cms_creds'); location.reload(); }
+    function showDashboard() { document.getElementById('login-view').style.display = 'none'; document.getElementById('dashboard-view').style.display = 'block'; loadAllData(); }
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.tab-sec').forEach(el => el.style.display = 'none');
+      document.getElementById('tab-' + tabName).style.display = 'block';
+      if (btn) { document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+    }
+
+    function toBase64(str) { return btoa(unescape(encodeURIComponent(str))); }
+    function fromBase64(b64) { return decodeURIComponent(escape(atob(b64.replace(/\n/g, '')))); }
+
+    async function getFile(path) {
+      const res = await fetch(`https://github.com{creds.owner}/${creds.repo}/contents/${path}?t=${Date.now()}`, { headers: { Authorization: `Bearer ${creds.token}` } });
+      return res.ok ? await res.json() : null;
+    }
+
+    async function putFile(path, contentBase64, message, sha = null) {
+      const body = { message, content: contentBase64 };
+      if (sha) body.sha = sha;
+      const res = await fetch(`https://github.com{creds.owner}/${creds.repo}/contents/${path}`, {
+        method: 'PUT', headers: { Authorization: `Bearer ${creds.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      return res.ok;
+    }
+
+    async function loadAllData() {
+      toast('Memuat data Alfikr...');
+      const [pFile, pgFile, sFile] = await Promise.all([getFile('data/posts.json'), getFile('data/pages.json'), getFile('data/settings.json')]);
+      if (pFile) state.posts = JSON.parse(fromBase64(pFile.content));
+      if (pgFile) state.pages = JSON.parse(fromBase64(pgFile.content));
+      if (sFile) state.settings = JSON.parse(fromBase64(sFile.content));
+      document.getElementById('set-title').value = state.settings.title || 'Alfikr';
+      document.getElementById('set-desc').value = state.settings.desc || '';
+      renderPostsList(); renderPagesList();
+    }
+
+    function renderPostsList() {
+      const box = document.getElementById('posts-list');
+      if (!state.posts.length) { box.innerHTML = '<p style="color:#666;">Belum ada artikel. Klik <b>+ Postingan Baru</b>.</p>'; return; }
+      box.innerHTML = state.posts.map(p => `<div class="item-row"><div><strong>${p.title}</strong><div style="font-size:0.82rem;color:#666;">${p.date} ${p.label ? '&bull; ' + p.label : ''}</div></div><div><button class="btn btn-edit" onclick="editPost('${p.id}')">Edit</button><button class="btn btn-del" onclick="deletePost('${p.id}')">Hapus</button></div></div>`).join('');
+    }
+
+    function openNewPost() {
+      document.getElementById('editor-heading').textContent = 'Tulis Artikel Baru';
+      document.getElementById('edit-post-id').value = ''; document.getElementById('post-title').value = '';
+      document.getElementById('post-label').value = ''; document.getElementById('post-content').innerHTML = '';
+      switchTab('editor', document.querySelectorAll('.menu-btn')[1]);
+    }
+
+    function editPost(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('editor-heading').textContent = 'Edit Artikel';
+      document.getElementById('edit-post-id').value = p.id; document.getElementById('post-title').value = p.title;
+      document.getElementById('post-label').value = p.label || ''; document.getElementById('post-content').innerHTML = p.content;
+      switchTab('editor', document.querySelectorAll('.menu-btn')[1]);
+    }
+
+    async function savePost() {
+      const id = document.getElementById('edit-post-id').value;
+      const title = document.getElementById('post-title').value.trim();
+      const label = document.getElementById('post-label').value.trim();
+      const content = document.getElementById('post-content').innerHTML.trim();
+      if (!title || !content) return alert('Judul dan isi artikel wajib diisi!');
+      toast('Menyimpan artikel...');
+      if (id) {
+        const idx = state.posts.findIndex(x => x.id === id);
+        if (idx > -1) state.posts[idx] = { ...state.posts[idx], title, label, content };
+      } else {
+        const dateStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        state.posts.unshift({ id: 'post-' + Date.now(), title, label, content, date: dateStr });
+      }
+      const existing = await getFile('data/posts.json');
+      const ok = await putFile('data/posts.json', toBase64(JSON.stringify(state.posts, null, 2)), 'Update artikel Alfikr', existing ? existing.sha : null);
+      if (ok) { toast('Artikel berhasil dipublikasikan!'); renderPostsList(); switchTab('posts', document.querySelectorAll('.menu-btn')[0]); }
+      else alert('Gagal menyimpan ke GitHub.');
+    }
+
+    async function deletePost(id) {
+      if (!confirm('Hapus artikel ini?')) return;
+      state.posts = state.posts.filter(x => x.id !== id);
+      const existing = await getFile('data/posts.json');
+      await putFile('data/posts.json', toBase64(JSON.stringify(state.posts, null, 2)), 'Hapus artikel', existing ? existing.sha : null);
+      renderPostsList(); toast('Artikel dihapus.');
+    }
+
+    function execCmd(cmd, val = null) { document.execCommand(cmd, false, val); }
+    function insertLink() { const url = prompt('Masukkan URL (https://...):'); if (url) execCmd('createLink', url); }
+    async function uploadImageToEditor(input) {
+      const file = input.files[0];
+      if (!file) return;
+      toast('Mengunggah gambar...');
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const base64Data = reader.result.split(',')[1];
+        const fileName = `images/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g, '')}`;
+        const ok = await putFile(fileName, base64Data, 'Upload gambar');
+        if (ok) {
+          const rawUrl = `https://githubusercontent.com{creds.owner}/${creds.repo}/main/${fileName}`;
+          document.getElementById('post-content').focus();
+          execCmd('insertHTML', `<img src="${rawUrl}" alt="gambar"><br>`);
+          toast('Gambar berhasil dimasukkan!');
+        } else alert('Gagal mengunggah gambar.');
+      };
+      reader.readAsDataURL(file);
+    }
+    function renderPagesList() {
+      const box = document.getElementById('pages-list');
+      box.innerHTML = !state.pages.length ? '<p style="color:#666;">Belum ada halaman statis.</p>' :
+        state.pages.map(pg => `<div class="item-row"><strong>${pg.title}</strong><div><button class="btn btn-edit" onclick="editPage('${pg.id}')">Edit</button><button class="btn btn-del" onclick="deletePage('${pg.id}')">Hapus</button></div></div>`).join('');
+    }
+
+    function editPage(id) {
+      const pg = state.pages.find(x => x.id === id);
+      if (!pg) return;
+      document.getElementById('edit-page-id').value = pg.id; document.getElementById('page-title').value = pg.title; document.getElementById('page-content').value = pg.content;
+    }
+
+    async function savePage() {
+      const id = document.getElementById('edit-page-id').value;
+      const title = document.getElementById('page-title').value.trim();
+      const content = document.getElementById('page-content').value.trim();
+      if (!title || !content) return alert('Judul dan isi halaman wajib diisi!');
+      if (id) {
+        const idx = state.pages.findIndex(x => x.id === id);
+        if (idx > -1) state.pages[idx] = { id, title, content };
+      } else {
+        state.pages.push({ id: title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now().toString().slice(-4), title, content });
+      }
+      const existing = await getFile('data/pages.json');
+      await putFile('data/pages.json', toBase64(JSON.stringify(state.pages, null, 2)), 'Update halaman', existing ? existing.sha : null);
+      document.getElementById('edit-page-id').value = ''; document.getElementById('page-title').value = ''; document.getElementById('page-content').value = '';
+      renderPagesList(); toast('Halaman disimpan!');
+    }
+
+    async function deletePage(id) {
+      if (!confirm('Hapus halaman ini?')) return;
+      state.pages = state.pages.filter(x => x.id !== id);
+      const existing = await getFile('data/pages.json');
+      await putFile('data/pages.json', toBase64(JSON.stringify(state.pages, null, 2)), 'Hapus halaman', existing ? existing.sha : null);
+      renderPagesList(); toast('Halaman dihapus.');
+    }
+
+    async function loadThemeCode() {
+      toast('Mengambil kode tema...');
+      const file = await getFile('index.html');
+      if (file) { document.getElementById('theme-code').value = fromBase64(file.content); toast('Kode index.html dimuat.'); }
+    }
+
+    async function saveThemeCode() {
+      const code = document.getElementById('theme-code').value;
+      if (!code.trim()) return alert('Kode tema kosong!');
+      const existing = await getFile('index.html');
+      const ok = await putFile('index.html', toBase64(code), 'Edit HTML tema', existing ? existing.sha : null);
+      if (ok) toast('Tema berhasil diperbarui!');
+    }
+
+    async function uploadTemplate() {
+      const file = document.getElementById('template-file').files[0];
+      if (!file) return alert('Pilih file .html terlebih dahulu!');
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const existing = await getFile('index.html');
+        const ok = await putFile('index.html', toBase64(reader.result), 'Upload template baru', existing ? existing.sha : null);
+        if (ok) toast('Template baru berhasil dipasang!');
+      };
+      reader.readAsText(file);
+    }
+
+    async function saveSettings() {
+      state.settings.title = document.getElementById('set-title').value.trim() || 'Alfikr';
+      state.settings.desc = document.getElementById('set-desc').value.trim();
+      const existing = await getFile('data/settings.json');
+      await putFile('data/settings.json', toBase64(JSON.stringify(state.settings, null, 2)), 'Update pengaturan', existing ? existing.sha : null);
+      toast('Pengaturan disimpan!');
+    }
+  </script>
+</body>
+</html>

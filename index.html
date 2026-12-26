@@ -1,387 +1,155 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#090d16" />
-  <title>alfikr_lab — Ruang Eksperimen Web &amp; UI</title>
-  <meta name="description" content="Ruang eksperimen HTML, CSS, JavaScript, dan catatan ngoprek template web langsung dari Android menggunakan Termux dan Acode." />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alfikr CMS</title>
   <style>
-    :root {
-      --bg: #090d16;
-      --card: #0f1623;
-      --card-hover: #131c2c;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.14);
-      --green: #22c55e;
-      --green-soft: rgba(34, 197, 94, 0.12);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --dim: #64748b;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
-      line-height: 1.6;
-      padding: 20px 16px 40px;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    a { color: inherit; text-decoration: none; }
-
-    .container {
-      width: 100%;
-      max-width: 640px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      flex: 1;
-    }
-
-    .lab-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .lab-side,
-    .lab-main {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      min-width: 0;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      background: var(--green-soft);
-      color: var(--green);
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      margin-bottom: 14px;
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
-      animation: pulseDot 1.8s infinite ease-in-out;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.3; transform: scale(0.76); }
-    }
-
-    .lab-title {
-      font-family: var(--font-mono);
-      font-size: 1.55rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 8px;
-    }
-
-    .lab-title span { color: var(--green); }
-
-    .lab-desc {
-      font-size: 0.92rem;
-      color: var(--muted);
-      padding-bottom: 16px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .quick-links {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .quick-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--green);
-      font-size: 0.9rem;
-      font-weight: 500;
-      width: fit-content;
-    }
-
-    .quick-link:hover { text-decoration: underline; }
-
-    /* Info Box */
-    .spec-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px dashed var(--border);
-      font-size: 0.86rem;
-    }
-
-    .spec-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .spec-row:first-child { padding-top: 0; }
-    .spec-key { color: var(--muted); }
-    .spec-val { color: var(--text); font-family: var(--font-mono); font-size: 0.83rem; text-align: right; }
-
-    /* Filter Pills */
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .filter-btn {
-      padding: 7px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--card);
-      color: var(--muted);
-      font-family: var(--font-sans);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .filter-btn:hover { color: var(--text); border-color: var(--green); }
-
-    .filter-btn.active {
-      border-color: var(--green);
-      background: var(--green-soft);
-      color: var(--green);
-    }
-
-    /* Post List */
-    .posts-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .post-card {
-      display: block;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 20px;
-      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .post-card:hover {
-      border-color: rgba(34, 197, 94, 0.45);
-      background: var(--card-hover);
-      transform: translateY(-2px);
-    }
-
-    .post-card.hidden { display: none; }
-
-    .post-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.78rem;
-      color: var(--dim);
-      margin-bottom: 8px;
-    }
-
-    .post-tag {
-      font-family: var(--font-mono);
-      color: var(--green);
-      font-size: 0.74rem;
-    }
-
-    .post-title {
-      font-size: 1.06rem;
-      font-weight: 700;
-      line-height: 1.45;
-      color: var(--text);
-      margin-bottom: 8px;
-    }
-
-    .post-excerpt {
-      font-size: 0.86rem;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-
-    .lab-footer {
-      text-align: center;
-      padding-top: 14px;
-      margin-top: auto;
-      border-top: 1px solid var(--border);
-      font-size: 0.78rem;
-      color: var(--dim);
-    }
-
-    .lab-footer a { color: var(--green); }
-    .lab-footer a:hover { text-decoration: underline; }
-
-    /* Desktop 2-Column Layout */
-    @media (min-width: 860px) {
-      body {
-        padding: 32px 24px 36px;
-      }
-
-      .container {
-        max-width: 980px;
-        gap: 28px;
-      }
-
-      .lab-grid {
-        display: grid;
-        grid-template-columns: 310px minmax(0, 1fr);
-        gap: 24px;
-        align-items: start;
-      }
-
-      .lab-side {
-        position: sticky;
-        top: 24px;
-      }
-    }
+    :root { --p: #ff5722; --bg: #f4f6f8; --c: #fff; --t: #1f2937; --b: #e5e7eb; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--t); }
+    .box { max-width: 420px; margin: 3rem auto; background: var(--c); padding: 1.8rem; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+    .top { background: var(--c); border-bottom: 1px solid var(--b); padding: .9rem 1.2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 20; }
+    .wrap { display: flex; min-height: calc(100vh - 54px); }
+    .side { width: 210px; background: var(--c); border-right: 1px solid var(--b); padding: .8rem; flex-shrink: 0; }
+    .m-btn { display: block; width: 100%; text-align: left; padding: .7rem .9rem; border: none; background: none; border-radius: 8px; font-weight: 600; color: #4b5563; cursor: pointer; margin-bottom: 4px; }
+    .m-btn.on, .m-btn:hover { background: #fff3e0; color: var(--p); }
+    .main { flex: 1; padding: 1.2rem; max-width: 880px; }
+    .card { background: var(--c); padding: 1.2rem; border-radius: 12px; border: 1px solid var(--b); margin-bottom: 1rem; }
+    label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: .3rem; }
+    input, textarea { width: 100%; padding: .65rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: .95rem; margin-bottom: .9rem; }
+    .btn { background: var(--p); color: #fff; border: none; padding: .65rem 1.1rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: .9rem; }
+    .btn-s { background: #e5e7eb; color: #1f2937; }
+    .btn-d { background: #fee2e2; color: #b91c1c; padding: .4rem .7rem; font-size: .8rem; }
+    .btn-e { background: #e0f2fe; color: #0369a1; padding: .4rem .7rem; font-size: .8rem; margin-right: 5px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 5px; background: #f9fafb; padding: 7px; border: 1px solid #d1d5db; border-bottom: none; border-radius: 8px 8px 0 0; }
+    .bar button, .bar label { padding: 4px 9px; border: 1px solid #d1d5db; background: #fff; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: .82rem; margin: 0; }
+    .ed { min-height: 220px; border: 1px solid #d1d5db; border-radius: 0 0 8px 8px; padding: .9rem; background: #fff; margin-bottom: 1rem; outline: none; line-height: 1.6; }
+    .ed img { max-width: 100%; border-radius: 6px; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: .8rem 0; border-bottom: 1px solid var(--b); gap: 8px; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #1f2937; color: #fff; padding: .75rem 1.1rem; border-radius: 8px; font-size: .88rem; display: none; z-index: 50; }
+    @media (max-width: 768px) { .wrap { flex-direction: column; } .side { width: 100%; display: flex; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--b); padding: .5rem; gap: 4px; } .m-btn { white-space: nowrap; width: auto; margin: 0; font-size: .85rem; } }
   </style>
 </head>
 <body>
-  <main class="container">
-    <div class="lab-grid">
-
-      <!-- Kolom Kiri (Sticky di Desktop) -->
-      <aside class="lab-side">
-        <section class="card">
-          <div class="status-pill">
-            <span class="status-dot"></span>
-            <span>ONLINE</span>
-          </div>
-          <h1 class="lab-title"><span>&gt;</span> alfikr_lab</h1>
-          <p class="lab-desc">
-            Ruang eksperimen kode HTML, CSS, JavaScript, dan catatan ngoprek template web langsung dari Android.
-          </p>
-          <div class="quick-links">
-            <a class="quick-link" href="https://alfikr.my.id/">&#8594; Blog Utama</a>
-            <a class="quick-link" href="https://github.com/alfikrlab" rel="noopener noreferrer" target="_blank">&#8594; GitHub (@alfikrlab)</a>
-          </div>
-        </section>
-
-        <section class="card" aria-label="Informasi Lingkungan Kerja">
-          <div class="spec-row">
-            <span class="spec-key">Host</span>
-            <span class="spec-val">lab.alfikr.my.id</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-key">Workspace</span>
-            <span class="spec-val">Android + Termux + Acode</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-key">Fokus</span>
-            <span class="spec-val">Web Dev &amp; UI Lab</span>
-          </div>
-        </section>
-      </aside>
-
-      <!-- Kolom Kanan (Filter & Daftar Artikel) -->
-      <section class="lab-main">
-        <nav aria-label="Filter Topik" class="filter-bar">
-          <button class="filter-btn active" data-filter="all" type="button">Semua</button>
-          <button class="filter-btn" data-filter="css" type="button">#CSS</button>
-          <button class="filter-btn" data-filter="webdev" type="button">#WebDev</button>
-          <button class="filter-btn" data-filter="blogger" type="button">#Blogger</button>
-        </nav>
-
-        <div class="posts-wrap" id="labPosts">
-          <!-- AUTO-LAB:START -->
-          <a class="post-card" data-tags="webdev" href="admin.html">
-  <div class="post-meta">
-    <time datetime="2026-12-26">26 Des 2026</time>
-    <span class="post-tag">#Webdev</span>
+  <div id="v-login" class="box">
+    <h2 style="color:var(--p);margin-bottom:.4rem;">Login Alfikr CMS</h2>
+    <p style="font-size:.88rem;color:#555;margin-bottom:1.2rem;">Gunakan Classic Token (ghp_) atau Fine-Grained Token.</p>
+    <label>Username GitHub</label><input id="in-user" value="alfikrlab">
+    <label>Nama Repository</label><input id="in-repo" value="alfikrlab.github.io">
+    <label>GitHub Token</label><input type="password" id="in-tok" placeholder="ghp_xxxxxxxxxxxx">
+    <button class="btn" style="width:100%;" onclick="login()">Masuk ke Dashboard</button>
   </div>
-  <h2 class="post-title">Dashboard Alfikr CMS &#8594;</h2>
-  <p class="post-excerpt">Catatan eksperimen dan kode.</p>
-</a>
 
-          <a class="post-card" data-tags="webdev" href="artikel-01.html">
-  <div class="post-meta">
-    <time datetime="2026-12-26">26 Des 2026</time>
-    <span class="post-tag">#Webdev</span>
-  </div>
-  <h2 class="post-title">#01 Eksperimen Desain Dark Neumorphism dengan CSS Murni &#8594;</h2>
-  <p class="post-excerpt">Catatan belajar membuat efek desain dark neumorphism menggunakan CSS variabel dan box-shadow tanpa framework tambahan.</p>
-</a>
-
-          <a class="post-card" data-tags="webdev" href="artikel-02.html">
-  <div class="post-meta">
-    <time datetime="2026-12-26">26 Des 2026</time>
-    <span class="post-tag">#Webdev</span>
-  </div>
-  <h2 class="post-title">#02 Setup Workspace Ngoding Web di Android Pakai Termux &amp; Acode &#8594;</h2>
-  <p class="post-excerpt">Alur kerja praktis membuat halaman web statis, melakukan preview lokal, dan mengelola kode HTML di Android menggunakan Termux dan Acode.</p>
-</a>
-
-          <a class="post-card" data-tags="webdev blogger" href="reveal-email.html">
-  <div class="post-meta">
-    <time datetime="2026-12-26">26 Des 2026</time>
-    <span class="post-tag">#Webdev #Blogger</span>
-  </div>
-  <h2 class="post-title">Reveal Email &#8594;</h2>
-  <p class="post-excerpt">Demo dan snippet HTML, CSS, serta JavaScript untuk menyembunyikan alamat email di balik tombol klik agar tidak mudah dipanen bot spam.</p>
-</a>
-          <!-- AUTO-LAB:END -->
-        </div>
-      </section>
-
+  <div id="v-app" style="display:none;">
+    <div class="top">
+      <strong style="color:var(--p);font-size:1.1rem;">Alfikr CMS</strong>
+      <div>
+        <a href="index.html" target="_blank" style="text-decoration:none;color:var(--p);font-weight:600;font-size:.88rem;margin-right:10px;">Lihat Web &nearr;</a>
+        <button class="btn btn-s" style="padding:.35rem .7rem;font-size:.8rem;" onclick="logout()">Keluar</button>
+      </div>
     </div>
-
-    <footer class="lab-footer">
-      &#169; 2026 alfikr_lab &#8226; <a href="https://alfikr.my.id/">Kembali ke Blog Utama</a>
-    </footer>
-  </main>
-
+    <div class="wrap">
+      <aside class="side">
+        <button class="m-btn on" onclick="tab('posts',this)">Postingan</button>
+        <button class="m-btn" onclick="tab('ed',this)">Tulis Artikel</button>
+        <button class="m-btn" onclick="tab('pages',this)">Halaman</button>
+        <button class="m-btn" onclick="tab('theme',this)">Tema &amp; HTML</button>
+        <button class="m-btn" onclick="tab('set',this)">Pengaturan</button>
+      </aside>
+      <main class="main">
+        <section id="t-posts" class="sec"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;"><h3>Semua Postingan</h3><button class="btn" onclick="newPost()">+ Baru</button></div><div id="list-posts">Memuat...</div></div></section>
+        <section id="t-ed" class="sec" style="display:none;"><div class="card"><h3 id="ed-title" style="margin-bottom:1rem;">Tulis Artikel</h3><input type="hidden" id="p-id"><label>Judul</label><input id="p-title"><label>Label</label><input id="p-label" placeholder="WebDev, CSS, Catatan"><label>Konten</label><div class="bar"><button type="button" onclick="cmd('bold')"><b>B</b></button><button type="button" onclick="cmd('italic')"><i>I</i></button><button type="button" onclick="cmd('formatBlock','H2')">H2</button><button type="button" onclick="cmd('insertUnorderedList')">List</button><button type="button" onclick="addLink()">Link</button><label>Gambar<input type="file" accept="image/*" style="display:none;" onchange="upImg(this)"></label></div><div id="p-body" class="ed" contenteditable="true"></div><button class="btn" onclick="savePost()">Publikasikan</button></div></section>
+        <section id="t-pages" class="sec" style="display:none;"><div class="card"><h3 style="margin-bottom:1rem;">Halaman Statis</h3><input type="hidden" id="pg-id"><label>Judul Halaman</label><input id="pg-title"><label>Isi (Teks / HTML)</label><textarea id="pg-body" rows="5"></textarea><button class="btn" onclick="savePage()">Simpan Halaman</button></div><div class="card"><div id="list-pages">Memuat...</div></div></section>
+        <section id="t-theme" class="sec" style="display:none;"><div class="card"><h3 style="margin-bottom:.6rem;">Upload Template (.html)</h3><input type="file" accept=".html" id="f-tpl"><button class="btn" onclick="upTpl()">Pasang Template</button></div><div class="card"><h3 style="margin-bottom:.6rem;">Edit HTML index.html</h3><button class="btn btn-s" style="margin-bottom:.7rem;" onclick="loadHtml()">Muat Kode</button><textarea id="code-html" rows="10" style="font-family:monospace;font-size:.82rem;"></textarea><button class="btn" onclick="saveHtml()">Simpan HTML</button></div></section>
+        <section id="t-set" class="sec" style="display:none;"><div class="card"><h3 style="margin-bottom:1rem;">Pengaturan Blog</h3><label>Judul Blog</label><input id="s-title" value="Alfikr"><label>Deskripsi</label><input id="s-desc"><button class="btn" onclick="saveSet()">Simpan</button></div></section>
+      </main>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
   <script>
-    (function () {
-      var btns = document.querySelectorAll('.filter-btn');
-      var cards = document.querySelectorAll('.post-card');
+    let cfg = { u: '', r: '', t: '' };
+    let db = { posts: [], pages: [], set: { title: 'Alfikr', desc: '' } };
+    const API = 'https://github.com';
+    const msg = m => { const e = document.getElementById('toast'); e.textContent = m; e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 3000); };
+    const hdr = tk => ({ Authorization: tk.startsWith('ghp_') ? `token ${tk}` : `Bearer ${tk}`, Accept: 'application/vnd.github+json' });
+    const b64e = s => btoa(unescape(encodeURIComponent(s)));
+    const b64d = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
 
-      btns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var filter = btn.getAttribute('data-filter');
-          btns.forEach(function (b) { b.classList.remove('active'); });
-          btn.classList.add('active');
+    window.onload = () => { const s = localStorage.getItem('alfikr_cms'); if (s) { cfg = JSON.parse(s); openApp(); } };
 
-          cards.forEach(function (card) {
-            var tags = (card.getAttribute('data-tags') || '').split(/\s+/);
-            var show = filter === 'all' || tags.indexOf(filter) !== -1;
-            card.classList.toggle('hidden', !show);
-          });
-        });
-      });
-    })();
+    async function login() {
+      const u = document.getElementById('in-user').value.trim().toLowerCase();
+      const r = document.getElementById('in-repo').value.trim();
+      const t = document.getElementById('in-tok').value.trim();
+      if (!u || !r || !t) return alert('Isi semua kolom!');
+      msg('Menghubungkan ke GitHub...');
+      const res = await fetch(`${API}/${u}/${r}`, { headers: hdr(t) });
+      if (!res.ok) return alert(`Gagal (${res.status}). Pastikan Token benar & punya izin repo.`);
+      cfg = { u, r, t }; localStorage.setItem('alfikr_cms', JSON.stringify(cfg)); openApp();
+    }
+
+    function logout() { localStorage.removeItem('alfikr_cms'); location.reload(); }
+    function openApp() { document.getElementById('v-login').style.display = 'none'; document.getElementById('v-app').style.display = 'block'; loadAll(); }
+    function tab(id, b) { document.querySelectorAll('.sec').forEach(x => x.style.display = 'none'); document.getElementById('t-' + id).style.display = 'block'; if (b) { document.querySelectorAll('.m-btn').forEach(x => x.classList.remove('on')); b.classList.add('on'); } }
+
+    async function getF(p) { const r = await fetch(`${API}/${cfg.u}/${cfg.r}/contents/${p}?t=${Date.now()}`, { headers: hdr(cfg.t) }); return r.ok ? await r.json() : null; }
+    async function putF(p, c, m, sha) { const b = { message: m, content: c }; if (sha) b.sha = sha; const r = await fetch(`${API}/${cfg.u}/${cfg.r}/contents/${p}`, { method: 'PUT', headers: { ...hdr(cfg.t), 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); return r.ok; }
+
+    async function loadAll() {
+      msg('Memuat data...');
+      const [f1, f2, f3] = await Promise.all([getF('data/posts.json'), getF('data/pages.json'), getF('data/settings.json')]);
+      if (f1) db.posts = JSON.parse(b64d(f1.content));
+      if (f2) db.pages = JSON.parse(b64d(f2.content));
+      if (f3) db.set = JSON.parse(b64d(f3.content));
+      document.getElementById('s-title').value = db.set.title || 'Alfikr';
+      document.getElementById('s-desc').value = db.set.desc || '';
+      drawPosts(); drawPages();
+    }
+
+    function drawPosts() {
+      const el = document.getElementById('list-posts');
+      el.innerHTML = !db.posts.length ? '<p style="color:#666;">Belum ada artikel.</p>' : db.posts.map(p => `<div class="row"><div><strong>${p.title}</strong><div style="font-size:.8rem;color:#666;">${p.date} ${p.label ? '&bull; ' + p.label : ''}</div></div><div><button class="btn btn-e" onclick="edPost('${p.id}')">Edit</button><button class="btn btn-d" onclick="delPost('${p.id}')">Hapus</button></div></div>`).join('');
+    }
+    function newPost() { document.getElementById('p-id').value = ''; document.getElementById('p-title').value = ''; document.getElementById('p-label').value = ''; document.getElementById('p-body').innerHTML = ''; tab('ed', document.querySelectorAll('.m-btn')[1]); }
+    function edPost(id) { const p = db.posts.find(x => x.id === id); if (!p) return; document.getElementById('p-id').value = p.id; document.getElementById('p-title').value = p.title; document.getElementById('p-label').value = p.label || ''; document.getElementById('p-body').innerHTML = p.content; tab('ed', document.querySelectorAll('.m-btn')[1]); }
+    async function savePost() {
+      const id = document.getElementById('p-id').value, title = document.getElementById('p-title').value.trim(), label = document.getElementById('p-label').value.trim(), content = document.getElementById('p-body').innerHTML.trim();
+      if (!title || !content) return alert('Judul & konten wajib diisi!');
+      msg('Menyimpan...');
+      if (id) { const i = db.posts.findIndex(x => x.id === id); if (i > -1) db.posts[i] = { ...db.posts[i], title, label, content }; }
+      else db.posts.unshift({ id: 'p-' + Date.now(), title, label, content, date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) });
+      const ex = await getF('data/posts.json');
+      if (await putF('data/posts.json', b64e(JSON.stringify(db.posts, null, 2)), 'Update posts', ex?.sha)) { msg('Berhasil diterbitkan!'); drawPosts(); tab('posts', document.querySelectorAll('.m-btn')[0]); }
+    }
+    async function delPost(id) { if (!confirm('Hapus artikel?')) return; db.posts = db.posts.filter(x => x.id !== id); const ex = await getF('data/posts.json'); await putF('data/posts.json', b64e(JSON.stringify(db.posts, null, 2)), 'Hapus post', ex?.sha); drawPosts(); msg('Dihapus.'); }
+
+    const cmd = (c, v = null) => document.execCommand(c, false, v);
+    const addLink = () => { const u = prompt('URL:'); if (u) cmd('createLink', u); };
+    async function upImg(inp) {
+      const f = inp.files[0]; if (!f) return; msg('Upload gambar...');
+      const r = new FileReader(); r.onload = async () => {
+        const fn = `images/${Date.now()}-${f.name.replace(/[^a-zA-Z0-9.]/g, '')}`;
+        if (await putF(fn, r.result.split(',')[1], 'Upload img')) { document.getElementById('p-body').focus(); cmd('insertHTML', `<img src="https://githubusercontent.com{cfg.u}/${cfg.r}/main/${fn}"><br>`); msg('Gambar masuk!'); }
+      }; r.readAsDataURL(f);
+    }
+
+    function drawPages() { const el = document.getElementById('list-pages'); el.innerHTML = !db.pages.length ? '<p style="color:#666;">Belum ada halaman.</p>' : db.pages.map(p => `<div class="row"><strong>${p.title}</strong><div><button class="btn btn-e" onclick="edPage('${p.id}')">Edit</button><button class="btn btn-d" onclick="delPage('${p.id}')">Hapus</button></div></div>`).join(''); }
+    function edPage(id) { const p = db.pages.find(x => x.id === id); if (!p) return; document.getElementById('pg-id').value = p.id; document.getElementById('pg-title').value = p.title; document.getElementById('pg-body').value = p.content; }
+    async function savePage() {
+      const id = document.getElementById('pg-id').value, title = document.getElementById('pg-title').value.trim(), content = document.getElementById('pg-body').value.trim();
+      if (!title || !content) return alert('Isi judul & konten!');
+      if (id) { const i = db.pages.findIndex(x => x.id === id); if (i > -1) db.pages[i] = { id, title, content }; }
+      else db.pages.push({ id: 'pg-' + Date.now(), title, content });
+      const ex = await getF('data/pages.json'); await putF('data/pages.json', b64e(JSON.stringify(db.pages, null, 2)), 'Update pages', ex?.sha);
+      document.getElementById('pg-id').value = ''; document.getElementById('pg-title').value = ''; document.getElementById('pg-body').value = ''; drawPages(); msg('Halaman disimpan!');
+    }
+    async function delPage(id) { if (!confirm('Hapus halaman?')) return; db.pages = db.pages.filter(x => x.id !== id); const ex = await getF('data/pages.json'); await putF('data/pages.json', b64e(JSON.stringify(db.pages, null, 2)), 'Hapus page', ex?.sha); drawPages(); msg('Dihapus.'); }
+
+    async function loadHtml() { msg('Memuat index.html...'); const f = await getF('index.html'); if (f) { document.getElementById('code-html').value = b64d(f.content); msg('Kode dimuat.'); } }
+    async function saveHtml() { const c = document.getElementById('code-html').value; if (!c.trim()) return; const ex = await getF('index.html'); if (await putF('index.html', b64e(c), 'Edit index.html', ex?.sha)) msg('HTML disimpan!'); }
+    async function upTpl() { const f = document.getElementById('f-tpl').files[0]; if (!f) return alert('Pilih file .html!'); const r = new FileReader(); r.onload = async () => { const ex = await getF('index.html'); if (await putF('index.html', b64e(r.result), 'Upload template', ex?.sha)) msg('Template terpasang!'); }; r.readAsText(f); }
+    async function saveSet() { db.set.title = document.getElementById('s-title').value.trim() || 'Alfikr'; db.set.desc = document.getElementById('s-desc').value.trim(); const ex = await getF('data/settings.json'); await putF('data/settings.json', b64e(JSON.stringify(db.set, null, 2)), 'Update settings', ex?.sha); msg('Pengaturan disimpan!'); }
   </script>
 </body>
 </html>

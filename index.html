@@ -1,139 +1,375 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title id="doc-title">alfikr_lab</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>alfikr_lab — Catatan Eksperimen Web & Kode</title>
+  <meta name="description" content="Catatan eksperimen web, kode, dan pemikiran oleh Alfikr." />
   <style>
-    :root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --muted: #8b949e; --accent: #ff5722; --tag-bg: rgba(255, 87, 34, 0.14); }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.65; }
-    a { color: var(--accent); text-decoration: none; }
-    header { background: rgba(13, 17, 23, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 1rem; position: sticky; top: 0; z-index: 20; }
-    .container { max-width: 820px; margin: 0 auto; }
-    .nav-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .logo { font-family: monospace; font-size: 1.3rem; font-weight: 800; color: var(--text); }
-    .logo span { color: var(--accent); }
-    nav a { color: var(--muted); margin-left: 16px; font-size: 0.92rem; font-weight: 500; }
-    nav a:hover { color: var(--text); }
-    .hero { padding: 2rem 1rem 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
-    .hero h1 { font-size: 1.6rem; margin-bottom: 0.3rem; }
-    .hero p { color: var(--muted); font-size: 0.95rem; }
-    main { padding: 0 1rem 2rem; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.4rem; margin-bottom: 1.1rem; }
-    .tag { display: inline-block; background: var(--tag-bg); color: var(--accent); font-family: monospace; font-size: 0.78rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; margin-bottom: 0.6rem; }
-    .post-title { display: block; font-size: 1.25rem; font-weight: 700; color: var(--text); margin-bottom: 0.4rem; }
-    .post-title:hover { color: var(--accent); }
-    .meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.7rem; }
-    .excerpt { color: #b1bac4; font-size: 0.94rem; }
-    .article-content h2, .article-content h3 { margin: 1.2rem 0 0.5rem; color: #fff; }
-    .article-content p { margin-bottom: 0.9rem; color: #d0d7de; }
-    .article-content img { max-width: 100%; border-radius: 8px; margin: 1rem 0; border: 1px solid var(--border); }
-    .article-content pre { background: #010409; color: #79c0ff; padding: 12px; border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; margin: 1rem 0; font-size: 0.85rem; }
-    .btn-back { display: inline-block; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 600; color: var(--accent); }
-    footer { text-align: center; padding: 2rem 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
+    :root {
+      --bg-main: #090d16;
+      --bg-surface: #111827;
+      --bg-elevated: #1e293b;
+      --border-subtle: #1f2937;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --success: #10b981;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+
+    a:hover {
+      opacity: 0.85;
+      text-decoration: underline;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header & Navigasi */
+    .lab-header {
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 20px 0;
+      background: rgba(9, 13, 22, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      font-size: 0.9rem;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    /* Hero Ringkas */
+    .lab-hero {
+      padding: 40px 0 28px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .lab-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .lab-hero h1 {
+      font-family: var(--font-mono);
+      font-size: 1.85rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .lab-hero p {
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    /* Area Konten Artikel */
+    .lab-main {
+      padding: 36px 0 60px;
+      min-height: 55vh;
+    }
+
+    .article-card, .post-content {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .post-content h1, .post-content h2, .post-content h3 {
+      color: var(--text-primary);
+      margin: 24px 0 12px;
+      line-height: 1.35;
+    }
+
+    .post-content h1:first-child {
+      margin-top: 0;
+    }
+
+    .post-content p {
+      margin-bottom: 16px;
+      color: #cbd5e1;
+    }
+
+    .post-content ul, .post-content ol {
+      margin: 0 0 16px 22px;
+      color: #cbd5e1;
+    }
+
+    .post-content li {
+      margin-bottom: 8px;
+    }
+
+    /* Inline Code */
+    :not(pre) > code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--bg-elevated);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* Kotak Kode Otomatis + Tombol Salin */
+    .code-wrapper {
+      margin: 22px 0;
+      border-radius: 10px;
+      background: #060911;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: #131c2e;
+      border-bottom: 1px solid #1e293b;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .btn-copy-snippet {
+      background: #1e293b;
+      color: var(--text-primary);
+      border: 1px solid #334155;
+      padding: 4px 11px;
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-copy-snippet:hover {
+      background: #334155;
+    }
+
+    .btn-copy-snippet.copied {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .code-wrapper pre {
+      margin: 0 !important;
+      padding: 16px !important;
+      overflow-x: auto;
+      background: transparent !important;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    .lab-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 28px 0;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .lab-hero h1 {
+        font-size: 1.5rem;
+      }
+      .article-card, .post-content {
+        padding: 18px;
+      }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="container nav-bar">
-      <a href="#" onclick="goHome(); return false;" class="logo" id="site-brand">alfikr<span>_lab</span></a>
-      <nav id="nav-menu"></nav>
+
+  <!-- Header -->
+  <header class="lab-header">
+    <div class="container nav-wrap">
+      <a href="/" class="brand">
+        <span class="brand-dot"></span>
+        <span>alfikr_lab</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/">Eksperimen</a>
+        <a href="https://alfikr.my.id" target="_blank" rel="noopener">Blog Utama ↗</a>
+      </nav>
     </div>
   </header>
-  <section class="container hero" id="hero-sec">
-    <h1 id="hero-title">alfikr_lab</h1>
-    <p id="hero-desc">Catatan eksperimen web, kode, dan pemikiran.</p>
+
+  <!-- Hero -->
+  <section class="lab-hero">
+    <div class="container">
+      <span class="lab-badge">// sandbox &amp; snippets</span>
+      <h1>alfikr_lab</h1>
+      <p>Catatan eksperimen web, kode ringan, dan pemikiran teknis.</p>
+    </div>
   </section>
-  <main class="container" id="main-app">
-    <div class="card">Memuat artikel...</div>
+
+  <!-- Konten Utama (Sesuaikan variabel render Alfikr CMS di dalam div ini) -->
+  <main class="lab-main">
+    <div class="container" id="app-content">
+      <!-- AREA KONTEN ARTIKEL DINAMIS ALFIKR CMS -->
+      <div class="post-content">
+        <p style="color: var(--text-secondary);">Memuat artikel...</p>
+      </div>
+    </div>
   </main>
-  <footer>
-    &copy; <span id="yr"></span> <span id="foot-brand">alfikr_lab</span> &bull; Ditenagai Alfikr CMS
+
+  <!-- Footer -->
+  <footer class="lab-footer">
+    <div class="container" style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:10px;">
+      <span>© 2026 <strong>alfikr_lab</strong> • Ditenagai Alfikr CMS</span>
+      <span><a href="https://alfikr.my.id">Kembali ke alfikr.my.id</a></span>
+    </div>
   </footer>
+
+  <!-- Skrip Otomatis Pembungkus <pre> + Tombol Salin (Support Konten Dinamis/AJAX) -->
   <script>
-    document.getElementById('yr').textContent = new Date().getFullYear();
-    let site = { set: { title: 'alfikr_lab', desc: 'Catatan eksperimen web, kode, dan pemikiran.' }, posts: [], pages: [] };
+    (function () {
+      function enhanceCodeBlocks() {
+        const preBlocks = document.querySelectorAll("pre");
 
-    (function(){
-      const c = 'https://' + ['api','counterapi','dev'].join('.') + '/v1/alfikrlab';
-      const d = 'day-' + new Date().toISOString().slice(0,10);
-      fetch(c + '/total/up').catch(()=>{});
-      fetch(c + '/' + d + '/up').catch(()=>{});
+        preBlocks.forEach(function (pre) {
+          if (pre.parentElement && pre.parentElement.classList.contains("code-wrapper")) {
+            return;
+          }
+
+          const wrapper = document.createElement("div");
+          wrapper.className = "code-wrapper";
+
+          const header = document.createElement("div");
+          header.className = "code-header";
+
+          const codeEl = pre.querySelector("code");
+          let langLabel = "SNIPPET";
+          if (codeEl && codeEl.className) {
+            const match = codeEl.className.match(/language-(\w+)/);
+            if (match) langLabel = match[1].toUpperCase();
+          }
+
+          const labelSpan = document.createElement("span");
+          labelSpan.textContent = langLabel;
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn-copy-snippet";
+          copyBtn.textContent = "Salin Kode";
+
+          copyBtn.addEventListener("click", function () {
+            const textToCopy = codeEl ? codeEl.innerText : pre.innerText;
+            navigator.clipboard.writeText(textToCopy).then(function () {
+              copyBtn.textContent = "Tersalin ✓";
+              copyBtn.classList.add("copied");
+              setTimeout(function () {
+                copyBtn.textContent = "Salin Kode";
+                copyBtn.classList.remove("copied");
+              }, 2000);
+            });
+          });
+
+          header.appendChild(labelSpan);
+          header.appendChild(copyBtn);
+
+          pre.parentNode.insertBefore(wrapper, pre);
+          wrapper.appendChild(header);
+          wrapper.appendChild(pre);
+        });
+      }
+
+      // Jalankan saat halaman pertama kali siap
+      document.addEventListener("DOMContentLoaded", enhanceCodeBlocks);
+
+      // Pantau perubahan DOM jika artikel dimuat belakangan via JavaScript/API
+      const observer = new MutationObserver(function () {
+        enhanceCodeBlocks();
+      });
+
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true
+      });
     })();
-
-    async function boot() {
-      try {
-        const v = Date.now();
-        const [rSet, rPost, rPage] = await Promise.allSettled([
-          fetch('data/settings.json?v=' + v),
-          fetch('data/posts.json?v=' + v),
-          fetch('data/pages.json?v=' + v)
-        ]);
-        if (rSet.status === 'fulfilled' && rSet.value.ok) site.set = await rSet.value.json();
-        if (rPost.status === 'fulfilled' && rPost.value.ok) site.posts = await rPost.value.json();
-        if (rPage.status === 'fulfilled' && rPage.value.ok) site.pages = await rPage.value.json();
-
-        const title = site.set.title || 'alfikr_lab';
-        document.title = title;
-        document.getElementById('hero-title').textContent = title;
-        document.getElementById('foot-brand').textContent = title;
-        if (site.set.desc) document.getElementById('hero-desc').textContent = site.set.desc;
-
-        renderMenu();
-        route();
-      } catch (e) {
-        document.getElementById('main-app').innerHTML = '<div class="card">Belum ada artikel. Silakan tulis dari Alfikr CMS.</div>';
-      }
-    }
-
-    function renderMenu() {
-      const nav = document.getElementById('nav-menu');
-      nav.innerHTML = `<a href="#" onclick="goHome(); return false;">Beranda</a><a href="admin.html" style="color:#ff5722;">Admin &#9881;</a>` +
-        site.pages.map(pg => `<a href="#page/${pg.id}" onclick="openPage('${pg.id}'); return false;">${pg.title}</a>`).join('');
-    }
-
-    function goHome() {
-      history.pushState(null, '', window.location.pathname);
-      document.getElementById('hero-sec').style.display = 'block';
-      const box = document.getElementById('main-app');
-      if (!site.posts.length) {
-        box.innerHTML = '<div class="card">Belum ada artikel yang diterbitkan. Ketuk <b>Admin &#9881;</b> di kanan atas untuk menulis artikel.</div>';
-        return;
-      }
-      box.innerHTML = site.posts.map(p => {
-        const snippet = p.content.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
-        return `<article class="card">${p.label ? `<span class="tag">#${p.label}</span>` : ''}<a href="#post/${p.id}" onclick="openPost('${p.id}'); return false;" class="post-title">${p.title}</a><div class="meta">${p.date}</div><p class="excerpt">${snippet}${snippet.length >= 160 ? '...' : ''}</p></article>`;
-      }).join('');
-    }
-
-    function openPost(id) {
-      const p = site.posts.find(x => x.id === id);
-      if (!p) return goHome();
-      history.pushState(null, '', '#post/' + id);
-      document.getElementById('hero-sec').style.display = 'none';
-      document.getElementById('main-app').innerHTML = `<article class="card"><a href="#" onclick="goHome(); return false;" class="btn-back">&larr; Kembali ke Beranda</a>${p.label ? `<br><span class="tag">#${p.label}</span>` : ''}<h1 style="font-size:1.65rem; margin-bottom:0.4rem; color:#fff;">${p.title}</h1><div class="meta">Dipublikasikan pada ${p.date}</div><div class="article-content">${p.content}</div></article>`;
-      window.scrollTo(0, 0);
-    }
-
-    function openPage(id) {
-      const pg = site.pages.find(x => x.id === id);
-      if (!pg) return goHome();
-      history.pushState(null, '', '#page/' + id);
-      document.getElementById('hero-sec').style.display = 'none';
-      document.getElementById('main-app').innerHTML = `<article class="card"><a href="#" onclick="goHome(); return false;" class="btn-back">&larr; Kembali ke Beranda</a><h1 style="font-size:1.65rem; margin-bottom:1rem; color:#fff;">${pg.title}</h1><div class="article-content">${pg.content}</div></article>`;
-      window.scrollTo(0, 0);
-    }
-
-    function route() {
-      const h = window.location.hash;
-      if (h.startsWith('#post/')) openPost(h.replace('#post/', ''));
-      else if (h.startsWith('#page/')) openPage(h.replace('#page/', ''));
-      else goHome();
-    }
-
-    window.addEventListener('popstate', route);
-    boot();
   </script>
+
 </body>
 </html>

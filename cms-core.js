@@ -4,13 +4,26 @@
   const heroSection = document.getElementById("hero-section");
   const searchInput = document.getElementById("search-input");
   const progressBar = document.getElementById("readProgress");
+  const bttBtn = document.getElementById("labBttBtn");
   if (!appContainer) return;
 
   let allPosts = [];
 
+  function escHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
   function makeSlug(text, fallback) {
     if (!text) return fallback;
     return text.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-").replace(/-+$/g, "").slice(0, 60) || fallback;
+  }
+
+  function parseTags(tagStr) {
+    return String(tagStr || "").split(",").map((t) => t.trim()).filter(Boolean);
   }
 
   function copyWithFeedback(text, btn, defaultText, okText) {
@@ -72,7 +85,7 @@
   }
 
   function extractCleanExcerpt(post) {
-    if (post.excerpt) return post.excerpt;
+    if (post.excerpt) return escHtml(post.excerpt);
     let html = (post.content || "")
       .replace(/<style[\s\S]*?<\/style>/gi, "")
       .replace(/<script[\s\S]*?<\/script>/gi, "")
@@ -80,7 +93,8 @@
       .replace(/<div[^>]*class=["'][^"']*(?:meta|badge|tag|date)[^"']*["'][^>]*>[\s\S]*?<\/div>/gi, "");
     const pMatch = html.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
     const rawText = (pMatch ? pMatch[1] : html).replace(/<[^>]*>?/gm, " ").replace(/\s+/g, " ").trim();
-    return rawText.slice(0, 150) + (rawText.length > 150 ? "..." : "");
+    const snippet = rawText.slice(0, 150) + (rawText.length > 150 ? "..." : "");
+    return escHtml(snippet);
   }
 
   function calcReadMinutes(html) {
@@ -89,33 +103,60 @@
     return Math.max(1, Math.ceil(words / 200));
   }
 
-  function renderPostList(posts) {
+  function filterByTag(tag) {
+    const clean = tag.toLowerCase();
+    const filtered = allPosts.filter((p) => parseTags(p.tags).some((t) => t.toLowerCase() === clean));
+    if (searchInput) searchInput.value = "";
+    try { history.replaceState(null, "", "?tag=" + encodeURIComponent(tag)); } catch (e) {}
+    renderPostList(filtered, tag);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderPostList(posts, activeTag) {
     if (heroSection) heroSection.style.display = "block";
     if (progressBar) progressBar.style.width = "0%";
 
+    const banner = activeTag
+      ? `<div class="filter-bar"><span>Topik: <strong style="color:var(--accent);">#${escHtml(activeTag)}</strong> (${posts.length} catatan)</span><button type="button" id="btn-clear-tag" class="nav-pill-btn" style="padding:4px 10px;font-size:0.75rem;">Semua</button></div>`
+      : "";
+
     if (!Array.isArray(posts) || posts.length === 0) {
-      appContainer.innerHTML = `<div class="post-card-wrap"><p style="color: var(--text-muted);">Belum ada catatan yang ditemukan.</p></div>`;
-      return;
+      appContainer.innerHTML = banner + `<div class="post-card-wrap"><p style="color: var(--text-muted);">Belum ada catatan yang ditemukan.</p></div>`;
+    } else {
+      const sorted = [...posts].reverse();
+      appContainer.innerHTML = banner + sorted.map((post, idx) => {
+        const postSlug = post.slug || makeSlug(post.title, "post-" + idx);
+        const excerpt = extractCleanExcerpt(post);
+        const tagsHtml = parseTags(post.tags).map((t) =>
+          `<button type="button" class="tag-pill tag-pill-btn" data-tag="${escHtml(t)}">#${escHtml(t)}</button>`
+        ).join("");
+        return `
+          <article class="article-card">
+            <div class="card-meta">
+              ${tagsHtml}
+              ${post.date ? `<span>${escHtml(post.date)}</span>` : ""}
+            </div>
+            <h2 class="card-title">
+              <a href="?post=${encodeURIComponent(postSlug)}">${escHtml(post.title || "Tanpa Judul")}</a>
+            </h2>
+            <p class="card-excerpt">${excerpt}</p>
+            <a href="?post=${encodeURIComponent(postSlug)}" class="read-more-pill">Baca catatan ›</a>
+          </article>
+        `;
+      }).join("");
     }
 
-    const sorted = [...posts].reverse();
-    appContainer.innerHTML = sorted.map((post, idx) => {
-      const postSlug = post.slug || makeSlug(post.title, "post-" + idx);
-      const excerpt = extractCleanExcerpt(post);
-      return `
-        <article class="article-card">
-          <div class="card-meta">
-            ${post.tags ? `<span class="tag-pill">#${post.tags}</span>` : ""}
-            ${post.date ? `<span>${post.date}</span>` : ""}
-          </div>
-          <h2 class="card-title">
-            <a href="?post=${encodeURIComponent(postSlug)}">${post.title || "Tanpa Judul"}</a>
-          </h2>
-          <p class="card-excerpt">${excerpt}</p>
-          <a href="?post=${encodeURIComponent(postSlug)}" class="read-more-pill">Baca catatan ›</a>
-        </article>
-      `;
-    }).join("");
+    appContainer.querySelectorAll(".tag-pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => filterByTag(btn.getAttribute("data-tag")));
+    });
+
+    const clearBtn = document.getElementById("btn-clear-tag");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        try { history.replaceState(null, "", "./"); } catch (e) {}
+        renderPostList(allPosts);
+      });
+    }
   }
 
   function renderSinglePost(posts, slug) {
@@ -141,14 +182,17 @@
       .replace(/<\/article>\s*$/i, "");
 
     const hasH1 = /<h1[^>]*>/i.test(cleanContent);
-    const titleBlock = hasH1 ? "" : `<h1>${post.title}</h1>`;
+    const titleBlock = hasH1 ? "" : `<h1>${escHtml(post.title)}</h1>`;
     const readMin = calcReadMinutes(cleanContent);
+    const tagsHtml = parseTags(post.tags).map((t) =>
+      `<a href="./?tag=${encodeURIComponent(t)}" class="tag-pill">#${escHtml(t)}</a>`
+    ).join("");
 
     const prevHtml = prevPost
-      ? `<a class="post-nav-card" href="?post=${encodeURIComponent(prevPost.slug || makeSlug(prevPost.title, "post-" + (index - 1)))}"><span class="post-nav-dir">‹ Sebelumnya</span><span>${prevPost.title}</span></a>`
+      ? `<a class="post-nav-card" href="?post=${encodeURIComponent(prevPost.slug || makeSlug(prevPost.title, "post-" + (index - 1)))}"><span class="post-nav-dir">‹ Sebelumnya</span><span>${escHtml(prevPost.title)}</span></a>`
       : `<div></div>`;
     const nextHtml = nextPost
-      ? `<a class="post-nav-card is-next" href="?post=${encodeURIComponent(nextPost.slug || makeSlug(nextPost.title, "post-" + (index + 1)))}"><span class="post-nav-dir">Berikutnya ›</span><span>${nextPost.title}</span></a>`
+      ? `<a class="post-nav-card is-next" href="?post=${encodeURIComponent(nextPost.slug || makeSlug(nextPost.title, "post-" + (index + 1)))}"><span class="post-nav-dir">Berikutnya ›</span><span>${escHtml(nextPost.title)}</span></a>`
       : `<div></div>`;
 
     appContainer.innerHTML = `
@@ -158,18 +202,42 @@
       </div>
       <div class="post-card-wrap">
         <div class="post-meta-bar">
-          ${post.tags ? `<span class="tag-pill">#${post.tags}</span>` : ""}
-          <span>Dipublikasikan: ${post.date || "-"}</span>
+          ${tagsHtml}
+          <span>Dipublikasikan: ${escHtml(post.date || "-")}</span>
           <span>•</span>
           <span>Estimasi baca: ${readMin} mnt</span>
         </div>
-        <article class="post-content">
+        <div class="toc-box" id="labTocBox">
+          <div class="toc-title">Daftar Isi</div>
+          <ul class="toc-list" id="labTocList"></ul>
+        </div>
+        <article class="post-content" id="labArticleBody">
           ${titleBlock}
           ${cleanContent}
         </article>
       </div>
       ${(prevPost || nextPost) ? `<div class="post-nav-grid">${prevHtml}${nextHtml}</div>` : ""}
     `;
+
+    const bodyEl = document.getElementById("labArticleBody");
+    const tocBox = document.getElementById("labTocBox");
+    const tocList = document.getElementById("labTocList");
+    if (bodyEl && tocBox && tocList) {
+      const headings = Array.from(bodyEl.querySelectorAll("h2, h3")).filter((h) => h.textContent.trim());
+      if (headings.length >= 2) {
+        headings.forEach((h, i) => {
+          if (!h.id) h.id = "bagian-" + (i + 1);
+          const li = document.createElement("li");
+          if (h.tagName.toLowerCase() === "h3") li.className = "toc-h3";
+          const a = document.createElement("a");
+          a.href = "#" + h.id;
+          a.textContent = h.textContent.trim();
+          li.appendChild(a);
+          tocList.appendChild(li);
+        });
+        tocBox.classList.add("has-toc");
+      }
+    }
 
     const shareBtn = document.getElementById("btn-share-link");
     if (shareBtn) {
@@ -178,14 +246,16 @@
 
     enhanceCodeBlocks(appContainer);
     runEmbeddedScripts(appContainer);
+  }
 
-    window.addEventListener("scroll", () => {
-      if (!progressBar) return;
-      const top = window.scrollY || document.documentElement.scrollTop;
+  window.addEventListener("scroll", () => {
+    const top = window.scrollY || document.documentElement.scrollTop;
+    if (bttBtn) bttBtn.classList.toggle("show", top > 300);
+    if (progressBar && document.getElementById("labArticleBody")) {
       const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
       progressBar.style.width = h > 0 ? Math.min(100, (top / h) * 100) + "%" : "0%";
-    }, { passive: true });
-  }
+    }
+  }, { passive: true });
 
   async function init() {
     try {
@@ -196,9 +266,14 @@
 
       const params = new URLSearchParams(window.location.search);
       const slug = params.get("post") || params.get("p");
+      const activeTag = params.get("tag");
 
       if (slug) {
         renderSinglePost(allPosts, slug);
+      } else if (activeTag) {
+        const clean = activeTag.toLowerCase();
+        const filtered = allPosts.filter((p) => parseTags(p.tags).some((t) => t.toLowerCase() === clean));
+        renderPostList(filtered, activeTag);
       } else {
         renderPostList(allPosts);
       }
@@ -213,7 +288,7 @@
         });
       }
     } catch (err) {
-      appContainer.innerHTML = `<div class="post-card-wrap"><p style="color:#f87171;">Error: ${err.message}</p></div>`;
+      appContainer.innerHTML = `<div class="post-card-wrap"><p style="color:#f87171;">Error: ${escHtml(err.message)}</p></div>`;
     }
   }
 

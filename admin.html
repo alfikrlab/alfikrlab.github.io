@@ -5,11 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login Admin — Alfikr CMS v2</title>
   <style>
-    :root {
-      --bg: #090d16; --surface: #111827; --elevated: #1e293b;
-      --border: #1f2937; --text: #f8fafc; --muted: #94a3b8;
-      --accent: #38bdf8; --danger: #ef4444; --success: #10b981;
-    }
+    :root { --bg: #090d16; --surface: #111827; --elevated: #1e293b; --border: #1f2937; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --danger: #ef4444; --success: #10b981; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; padding: 20px; line-height: 1.6; }
     .wrap { max-width: 820px; margin: 0 auto; }
@@ -17,275 +13,115 @@
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 20px; }
     h1, h2 { font-size: 1.25rem; margin-bottom: 14px; }
     label { display: block; font-size: 0.85rem; color: var(--muted); margin: 12px 0 6px; }
-    input, textarea {
-      width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
-      font-family: inherit; font-size: 0.92rem; outline: none;
-    }
-    input:focus, textarea:focus { border-color: var(--accent); }
-    textarea { font-family: ui-monospace, monospace; min-height: 230px; line-height: 1.5; }
+    input, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-family: inherit; font-size: 0.92rem; outline: none; }
+    textarea { font-family: ui-monospace, monospace; min-height: 220px; line-height: 1.5; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-    button {
-      background: var(--accent); color: #090d16; border: none; padding: 10px 16px;
-      border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
-    }
+    button { background: var(--accent); color: #090d16; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
     button.sec { background: var(--elevated); color: var(--text); }
     button.del { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 0.8rem; }
-    .post-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 12px 0; border-bottom: 1px solid var(--border);
-    }
-    .preview-box {
-      background: var(--bg); border: 1px dashed #334155; border-radius: 8px;
-      padding: 16px; margin-top: 12px; display: none;
-    }
+    .post-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .preview-box { background: var(--bg); border: 1px dashed #334155; border-radius: 8px; padding: 16px; margin-top: 12px; display: none; }
     .status { margin-top: 12px; font-size: 0.88rem; }
   </style>
 </head>
 <body>
-
-  <!-- LAYAR LOGIN (Muncul Pertama Kali) -->
   <div id="login-screen" class="login-wrap">
     <div class="card">
-      <h1>🔐 Login Alfikr CMS</h1>
-      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">
-        Masukkan token akses GitHub untuk membuka dashboard editor.
-      </p>
-      <label>Username GitHub</label>
-      <input type="text" id="gh-owner" value="alfikrlab" />
-      <label>Nama Repositori</label>
-      <input type="text" id="gh-repo" value="alfikrlab.github.io" />
-      <label>Personal Access Token (PAT)</label>
-      <input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxx" />
-      <div class="row">
-        <button type="button" style="width:100%;" onclick="attemptLogin()">Masuk ke Dashboard</button>
-      </div>
+      <h1>Login Alfikr CMS</h1>
+      <label>Username GitHub</label><input type="text" id="gh-owner" value="alfikrlab" />
+      <label>Nama Repositori</label><input type="text" id="gh-repo" value="alfikrlab.github.io" />
+      <label>Personal Access Token</label><input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxx" />
+      <div class="row"><button type="button" style="width:100%;" onclick="attemptLogin()">Masuk ke Dashboard</button></div>
       <p id="login-status" class="status"></p>
-      <div style="margin-top:16px; text-align:center;">
-        <a href="./" style="color:var(--muted); font-size:0.85rem; text-decoration:none;">← Kembali ke Blog</a>
-      </div>
+      <div style="margin-top:16px; text-align:center;"><a href="./" style="color:var(--muted); font-size:0.85rem; text-decoration:none;">← Kembali ke Blog</a></div>
     </div>
   </div>
-
-  <!-- DASHBOARD ADMIN (Tersembunyi Sebelum Login Sukses) -->
   <div id="dashboard-screen" class="wrap" style="display:none;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
-      <h1>⚡ Alfikr CMS v2</h1>
-      <div style="display:flex; gap:12px; align-items:center;">
-        <a href="./" style="color:var(--accent); text-decoration:none; font-size:0.9rem;">Lihat Blog ↗</a>
-        <button type="button" class="sec" style="padding:6px 12px; font-size:0.82rem;" onclick="downloadBackup()">Backup JSON</button>
+      <h1>Alfikr CMS v2</h1>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <a href="./" style="color:var(--accent); text-decoration:none; font-size:0.9rem;">Lihat Blog</a>
+        <button type="button" class="sec" style="padding:6px 12px; font-size:0.82rem;" onclick="downloadBackup()">Backup</button>
         <button type="button" class="del" onclick="logout()">Keluar</button>
       </div>
     </div>
-
     <div class="card">
       <h2 id="form-heading">Tulis Catatan Baru</h2>
       <input type="hidden" id="edit-index" value="-1" />
-      <label>Judul Catatan</label>
-      <input type="text" id="post-title" placeholder="Contoh: Kode HTML & JS Menyembunyikan Email" />
-      <label>Konten HTML / Teks</label>
-      <textarea id="post-content" placeholder="<p>Tulis isi catatan di sini...</p>"></textarea>
+      <label>Judul Catatan</label><input type="text" id="post-title" />
+      <label>Konten HTML / Teks</label><textarea id="post-content"></textarea>
       <div class="row">
         <button type="button" onclick="publishPost()">Publikasikan</button>
         <button type="button" class="sec" onclick="togglePreview()">Live Preview</button>
-        <button type="button" class="sec" onclick="resetForm()">Reset Form</button>
+        <button type="button" class="sec" onclick="resetForm()">Reset</button>
       </div>
       <div id="preview-box" class="preview-box"></div>
       <p id="pub-status" class="status"></p>
     </div>
-
-    <div class="card">
-      <h2>Daftar Artikel Tersimpan</h2>
-      <div id="posts-list"></div>
-    </div>
+    <div class="card"><h2>Daftar Artikel</h2><div id="posts-list"></div></div>
   </div>
   <script>
-    let postsData = [];
-    let fileSha = "";
-
+    const API = "https://github.com";
+    let postsData = [], fileSha = "";
     function initAuth() {
-      const savedOwner = localStorage.getItem("cms_owner") || "alfikrlab";
-      const savedRepo = localStorage.getItem("cms_repo") || "alfikrlab.github.io";
-      const savedToken = localStorage.getItem("cms_token") || "";
-
-      document.getElementById("gh-owner").value = savedOwner;
-      document.getElementById("gh-repo").value = savedRepo;
-      document.getElementById("gh-token").value = savedToken;
-
-      if (savedToken) {
-        attemptLogin(true);
-      }
+      document.getElementById("gh-owner").value = localStorage.getItem("cms_owner") || "alfikrlab";
+      document.getElementById("gh-repo").value = localStorage.getItem("cms_repo") || "alfikrlab.github.io";
+      const t = localStorage.getItem("cms_token") || "";
+      document.getElementById("gh-token").value = t;
+      if (t) attemptLogin(true);
     }
-
-    async function attemptLogin(isAuto = false) {
+    async function attemptLogin(auto = false) {
       const owner = document.getElementById("gh-owner").value.trim();
       const repo = document.getElementById("gh-repo").value.trim();
       const token = document.getElementById("gh-token").value.trim();
-      const status = document.getElementById("login-status");
-
-      if (!token) {
-        status.style.color = "#ef4444";
-        status.textContent = "Token wajib diisi!";
-        return;
-      }
-
-      status.style.color = "#38bdf8";
-      status.textContent = "Memverifikasi akses GitHub...";
-
+      const st = document.getElementById("login-status");
+      if (!token) { st.style.color = "#ef4444"; st.textContent = "Token wajib diisi!"; return; }
+      st.style.color = "#38bdf8"; st.textContent = "Memverifikasi...";
       try {
-        // Verifikasi token + ambil data artikel sekaligus
-        const res = await fetch(`https://github.com{owner}/${repo}/contents/data/posts.json?t=${Date.now()}`, {
-          headers: {
-            Authorization: `token ${token}`,
-            Accept: "application/vnd.github.v3+json"
-          }
+        const res = await fetch(`${API}/${owner}/${repo}/contents/data/posts.json?t=${Date.now()}`, {
+          headers: { Authorization: `token ${token}`, Accept: "application/vnd.github.v3+json" }
         });
-
-        if (!res.ok) {
-          throw new Error(res.status === 401 ? "Token tidak valid atau kedaluwarsa." : "Gagal terhubung (" + res.status + ")");
-        }
-
+        if (!res.ok) throw new Error(res.status === 401 ? "Token tidak valid." : "Error " + res.status);
         const data = await res.json();
         fileSha = data.sha;
-        const decoded = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ""))));
-        postsData = JSON.parse(decoded);
-
-        // Simpan sesi login
-        localStorage.setItem("cms_owner", owner);
-        localStorage.setItem("cms_repo", repo);
-        localStorage.setItem("cms_token", token);
-
-        // Buka dashboard dan sembunyikan layar login
+        postsData = JSON.parse(decodeURIComponent(escape(atob(data.content.replace(/\n/g, "")))));
+        localStorage.setItem("cms_owner", owner); localStorage.setItem("cms_repo", repo); localStorage.setItem("cms_token", token);
         document.getElementById("login-screen").style.display = "none";
         document.getElementById("dashboard-screen").style.display = "block";
-        document.title = "Dashboard — Alfikr CMS v2";
         renderAdminList();
       } catch (e) {
-        if (isAuto) localStorage.removeItem("cms_token");
-        status.style.color = "#ef4444";
-        status.textContent = e.message;
+        if (auto) localStorage.removeItem("cms_token");
+        st.style.color = "#ef4444"; st.textContent = e.message;
       }
     }
-
-    function logout() {
-      localStorage.removeItem("cms_token");
-      location.reload();
-    }
-
+    function logout() { localStorage.removeItem("cms_token"); location.reload(); }
     function renderAdminList() {
       const list = document.getElementById("posts-list");
-      if (!postsData.length) {
-        list.innerHTML = "<p style='color:var(--muted);'>Belum ada artikel tersimpan.</p>";
-        return;
-      }
-      list.innerHTML = postsData.map((p, i) => `
-        <div class="post-item">
-          <div>
-            <strong>${p.title}</strong>
-            <div style="font-size:0.8rem; color:var(--muted);">${p.date || ""}</div>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="sec" style="padding:6px 10px; font-size:0.8rem;" onclick="editPost(${i})">Edit</button>
-            <button type="button" class="del" onclick="deletePost(${i})">Hapus</button>
-          </div>
-        </div>
-      `).join("");
+      list.innerHTML = postsData.length ? postsData.map((p, i) => `<div class="post-item"><div><strong>${p.title}</strong><div style="font-size:0.8rem;color:var(--muted);">${p.date||""}</div></div><div style="display:flex;gap:6px;"><button type="button" class="sec" style="padding:6px 10px;font-size:0.8rem;" onclick="editPost(${i})">Edit</button><button type="button" class="del" onclick="deletePost(${i})">Hapus</button></div></div>`).join("") : "<p style='color:var(--muted);'>Kosong.</p>";
     }
-
-    function editPost(idx) {
-      document.getElementById("edit-index").value = idx;
-      document.getElementById("form-heading").textContent = "Edit Catatan";
-      document.getElementById("post-title").value = postsData[idx].title;
-      document.getElementById("post-content").value = postsData[idx].content;
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function resetForm() {
-      document.getElementById("edit-index").value = "-1";
-      document.getElementById("form-heading").textContent = "Tulis Catatan Baru";
-      document.getElementById("post-title").value = "";
-      document.getElementById("post-content").value = "";
-      document.getElementById("preview-box").style.display = "none";
-    }
-
-    function togglePreview() {
-      const box = document.getElementById("preview-box");
-      if (box.style.display === "block") {
-        box.style.display = "none";
-      } else {
-        box.innerHTML = document.getElementById("post-content").value;
-        box.style.display = "block";
-      }
-    }
-
+    function editPost(i) { document.getElementById("edit-index").value = i; document.getElementById("form-heading").textContent = "Edit Catatan"; document.getElementById("post-title").value = postsData[i].title; document.getElementById("post-content").value = postsData[i].content; window.scrollTo({top:0,behavior:"smooth"}); }
+    function resetForm() { document.getElementById("edit-index").value = "-1"; document.getElementById("form-heading").textContent = "Tulis Catatan Baru"; document.getElementById("post-title").value = ""; document.getElementById("post-content").value = ""; document.getElementById("preview-box").style.display = "none"; }
+    function togglePreview() { const b = document.getElementById("preview-box"); b.style.display = b.style.display === "block" ? "none" : "block"; if (b.style.display === "block") b.innerHTML = document.getElementById("post-content").value; }
     async function publishPost() {
-      const title = document.getElementById("post-title").value.trim();
-      const content = document.getElementById("post-content").value.trim();
-      const editIdx = parseInt(document.getElementById("edit-index").value, 10);
-      if (!title || !content) return alert("Judul dan konten wajib diisi!");
-
+      const title = document.getElementById("post-title").value.trim(), content = document.getElementById("post-content").value.trim(), idx = parseInt(document.getElementById("edit-index").value, 10);
+      if (!title || !content) return alert("Isi judul dan konten!");
       const slug = title.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-").slice(0, 60);
       const now = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
-
-      if (editIdx >= 0) {
-        postsData[editIdx] = { ...postsData[editIdx], title, slug, content };
-      } else {
-        postsData.push({ title, slug, date: now, content });
-      }
-
-      await syncToGitHub(editIdx >= 0 ? `Edit artikel: ${title}` : `Tambah artikel: ${title}`);
-      resetForm();
+      if (idx >= 0) postsData[idx] = { ...postsData[idx], title, slug, content }; else postsData.push({ title, slug, date: now, content });
+      await syncToGitHub(idx >= 0 ? "Edit: " + title : "Tambah: " + title); resetForm();
     }
-
-    async function deletePost(idx) {
-      if (!confirm(`Hapus artikel "${postsData[idx].title}"?`)) return;
-      const removed = postsData.splice(idx, 1)[0];
-      await syncToGitHub(`Hapus artikel: ${removed.title}`);
-    }
-
-    async function syncToGitHub(commitMsg) {
-      const owner = localStorage.getItem("cms_owner");
-      const repo = localStorage.getItem("cms_repo");
-      const token = localStorage.getItem("cms_token");
-      const status = document.getElementById("pub-status");
-
-      status.style.color = "#38bdf8";
-      status.textContent = "Menyimpan ke GitHub...";
-
-      const jsonStr = JSON.stringify(postsData, null, 2);
-      const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
-
-      const res = await fetch(`https://github.com{owner}/${repo}/contents/data/posts.json`, {
-        method: "PUT",
-        headers: {
-          Authorization: `token ${token}`,
-          Accept: "application/vnd.github.v3+json",
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ message: commitMsg, content: encoded, sha: fileSha })
+    async function deletePost(i) { if (!confirm("Hapus?")) return; const r = postsData.splice(i, 1)[0]; await syncToGitHub("Hapus: " + r.title); }
+    async function syncToGitHub(msg) {
+      const owner = localStorage.getItem("cms_owner"), repo = localStorage.getItem("cms_repo"), token = localStorage.getItem("cms_token"), st = document.getElementById("pub-status");
+      st.style.color = "#38bdf8"; st.textContent = "Menyimpan...";
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(postsData, null, 2))));
+      const res = await fetch(`${API}/${owner}/${repo}/contents/data/posts.json`, {
+        method: "PUT", headers: { Authorization: `token ${token}`, Accept: "application/vnd.github.v3+json", "Content-Type": "application/json" },
+        body: JSON.stringify({ message: msg, content: encoded, sha: fileSha })
       });
-
-      if (res.ok) {
-        const result = await res.json();
-        fileSha = result.content.sha;
-        status.style.color = "#10b981";
-        status.textContent = "Berhasil dipublikasikan! Tampil di blog dalam ~1 menit.";
-        renderAdminList();
-      } else {
-        status.style.color = "#ef4444";
-        status.textContent = "Gagal menyimpan (" + res.status + ").";
-      }
+      if (res.ok) { fileSha = (await res.json()).content.sha; st.style.color = "#10b981"; st.textContent = "Berhasil disimpan!"; renderAdminList(); }
+      else { st.style.color = "#ef4444"; st.textContent = "Gagal (" + res.status + ")"; }
     }
-
-    function downloadBackup() {
-      const blob = new Blob([JSON.stringify(postsData, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "backup-posts-alfikrlab.json";
-      a.click();
-    }
-
+    function downloadBackup() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(postsData, null, 2)], {type:"application/json"})); a.download = "backup-posts.json"; a.click(); }
     initAuth();
-  </script>
-</body>
-</html>
+  </script></body></html>

@@ -2,58 +2,47 @@ import json
 import os
 import re
 from datetime import datetime
+from urllib.parse import quote
 
-DATA_FILE = "data/posts.json"
-DRAFTS_DIR = "drafts"
+SITE_URL = "https:" + chr(47)*2 + "lab" + chr(46) + "alfikr" + chr(46) + "my" + chr(46) + "id"
+DATA_FILE = "data" + chr(47) + "posts.json"
+SITEMAP_FILE = "sitemap.xml"
+ROBOTS_FILE = "robots.txt"
 
-os.makedirs("data", exist_ok=True)
-os.makedirs(DRAFTS_DIR, exist_ok=True)
+def make_slug(text, fallback):
+    if not text:
+        return fallback
+    s = re.sub(r"[^a-z0-9\s-]", "", text.lower()).strip()
+    s = re.sub(r"\s+", "-", s).strip("-")[:60]
+    return s or fallback
 
+def generate_seo_files():
+    posts = json.load(open(DATA_FILE, encoding="utf-8")) if os.path.exists(DATA_FILE) else []
+    today = datetime.now().strftime("%Y-%m-%d")
 
-def slugify(text: str) -> str:
-    text = text.lower().strip()
-    text = re.sub(r"[^\w\s-]", "", text)
-    return re.sub(r"[\s_-]+", "-", text)
+    urls = [
+        f"  <url>\n    <loc>{SITE_URL}/</loc>\n    <lastmod>{today}</lastmod>\n    <priority>1.0</priority>\n  </url>"
+    ]
 
+    for idx, p in enumerate(posts):
+        slug = p.get("slug") or make_slug(p.get("title", ""), f"post-{idx}")
+        loc = f"{SITE_URL}/?post={quote(slug)}"
+        urls.append(
+            f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>{today}</lastmod>\n    <priority>0.8</priority>\n  </url>"
+        )
 
-def sync_drafts():
-    if os.path.exists(DATA_FILE):
-        with open(DATA_FILE, "r", encoding="utf-8") as f:
-            posts = json.load(f)
-    else:
-        posts = []
+    sitemap_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://sitemaps.org">\n'
+        + "\n".join(urls)
+        + "\n</urlset>\n"
+    )
+    open(SITEMAP_FILE, "w", encoding="utf-8").write(sitemap_xml)
 
-    existing_slugs = {p.get("slug") for p in posts}
-    added = 0
+    robots_txt = f"User-agent: *\nAllow: /\nDisallow: /admin.html\n\nSitemap: {SITE_URL}/sitemap.xml\n"
+    open(ROBOTS_FILE, "w", encoding="utf-8").write(robots_txt)
 
-    for fname in sorted(os.listdir(DRAFTS_DIR)):
-        if not fname.endswith(".html"):
-            continue
-        slug = fname.replace(".html", "")
-        if slug in existing_slugs:
-            continue
-
-        fpath = os.path.join(DRAFTS_DIR, fname)
-        with open(fpath, "r", encoding="utf-8") as f:
-            content = f.read().strip()
-
-        title_match = re.search(r"<h1[^>]*>(.*?)</h1>", content, re.IGNORECASE | re.DOTALL)
-        title = re.sub(r"<[^>]+>", "", title_match.group(1)).strip() if title_match else slug.replace("-", " ").title()
-
-        posts.append({
-            "title": title,
-            "slug": slugify(slug),
-            "date": datetime.now().strftime("%d %b %Y"),
-            "content": content,
-        })
-        added += 1
-        print(f"[+] Ditambahkan: {title}")
-
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump(posts, f, ensure_ascii=False, indent=2)
-
-    print(f"Selesai! Total artikel: {len(posts)} (Baru: {added})")
-
+    print(f"SUKSES: {SITEMAP_FILE} ({len(urls)} URL) & {ROBOTS_FILE} berhasil dibuat!")
 
 if __name__ == "__main__":
-    sync_drafts()
+    generate_seo_files()

@@ -144,6 +144,18 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
+    .brand-petri {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+    .brand-petri svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
 
     .brand-dot {
       width: 8px;
@@ -529,7 +541,8 @@
 
     @media (max-width: 600px) {
       .lab-header { padding: 9px 12px; border-radius: 16px; }
-      .brand { font-size: 0.92rem; gap: 6px; }
+      .brand { font-size: 0.88rem; gap: 5px; }
+      .brand-petri svg { width: 17px; height: 17px; }
       .nav-links a { font-size: 0.78rem; padding: 5px 7px; }
       .hide-xs { display: none; }
       .theme-btn { width: 30px; height: 30px; }
@@ -552,8 +565,17 @@
       <header class="lab-header">
         <div class="nav-wrap">
           <a href="./" class="brand">
-            <span class="brand-dot"></span>
+            <span class="brand-petri" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.9" fill="var(--accent-soft)"/>
+                <circle cx="12" cy="12" r="6.8" stroke="var(--accent)" stroke-opacity="0.45" stroke-width="1.2" fill="none"/>
+                <circle cx="9.2" cy="9.5" r="1.8" fill="var(--accent)"/>
+                <circle cx="14.5" cy="13.5" r="1.4" fill="var(--accent)"/>
+                <circle cx="13.8" cy="8.8" r="1" fill="currentColor" opacity="0.7"/>
+              </svg>
+            </span>
             <span>alfikr_lab</span>
+            <span class="brand-dot" title="Lab Aktif"></span>
           </a>
           <div class="nav-right">
             <nav class="nav-links">

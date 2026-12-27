@@ -3,6 +3,7 @@
   const appContainer = document.getElementById("app-content");
   const heroSection = document.getElementById("hero-section");
   const searchInput = document.getElementById("search-input");
+  const progressBar = document.getElementById("readProgress");
   if (!appContainer) return;
 
   let allPosts = [];
@@ -10,6 +11,29 @@
   function makeSlug(text, fallback) {
     if (!text) return fallback;
     return text.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-").replace(/-+$/g, "").slice(0, 60) || fallback;
+  }
+
+  function copyWithFeedback(text, btn, defaultText, okText) {
+    const done = () => {
+      btn.textContent = okText;
+      btn.classList.add("copied");
+      setTimeout(() => {
+        btn.textContent = defaultText;
+        btn.classList.remove("copied");
+      }, 2000);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(() => {});
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
   }
 
   function enhanceCodeBlocks(root) {
@@ -31,14 +55,7 @@
       btn.type = "button";
       btn.className = "btn-copy-snippet";
       btn.textContent = "Salin Kode";
-      btn.onclick = () => {
-        const text = codeEl ? codeEl.innerText : pre.innerText;
-        navigator.clipboard.writeText(text).then(() => {
-          btn.textContent = "Tersalin ✓";
-          btn.classList.add("copied");
-          setTimeout(() => { btn.textContent = "Salin Kode"; btn.classList.remove("copied"); }, 2000);
-        });
-      };
+      btn.onclick = () => copyWithFeedback(codeEl ? codeEl.innerText : pre.innerText, btn, "Salin Kode", "Tersalin ✓");
       header.append(label, btn);
       pre.parentNode.insertBefore(wrapper, pre);
       wrapper.append(header, pre);
@@ -66,10 +83,18 @@
     return rawText.slice(0, 150) + (rawText.length > 150 ? "..." : "");
   }
 
+  function calcReadMinutes(html) {
+    const plain = (html || "").replace(/<[^>]*>?/gm, " ").trim();
+    const words = plain ? plain.split(/\s+/).length : 0;
+    return Math.max(1, Math.ceil(words / 200));
+  }
+
   function renderPostList(posts) {
     if (heroSection) heroSection.style.display = "block";
+    if (progressBar) progressBar.style.width = "0%";
+
     if (!Array.isArray(posts) || posts.length === 0) {
-      appContainer.innerHTML = `<div class="post-content"><p>Belum ada catatan yang ditemukan.</p></div>`;
+      appContainer.innerHTML = `<div class="post-card-wrap"><p style="color: var(--text-muted);">Belum ada catatan yang ditemukan.</p></div>`;
       return;
     }
 
@@ -79,14 +104,15 @@
       const excerpt = extractCleanExcerpt(post);
       return `
         <article class="article-card">
-          <div style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 6px;">
-            ${post.date || ""} ${post.tags ? `<span style="margin-left:8px; color:var(--accent);">#${post.tags}</span>` : ""}
+          <div class="card-meta">
+            ${post.tags ? `<span class="tag-pill">#${post.tags}</span>` : ""}
+            ${post.date ? `<span>${post.date}</span>` : ""}
           </div>
-          <h2 style="margin: 0 0 10px; font-size: 1.28rem; line-height: 1.35;">
-            <a href="?post=${encodeURIComponent(postSlug)}" style="color: var(--text-primary);">${post.title || "Tanpa Judul"}</a>
+          <h2 class="card-title">
+            <a href="?post=${encodeURIComponent(postSlug)}">${post.title || "Tanpa Judul"}</a>
           </h2>
-          <p style="color: var(--text-secondary); margin-bottom: 14px; font-size: 0.94rem;">${excerpt}</p>
-          <a href="?post=${encodeURIComponent(postSlug)}" style="font-family: var(--font-mono); font-size: 0.84rem; font-weight: 500;">Baca catatan →</a>
+          <p class="card-excerpt">${excerpt}</p>
+          <a href="?post=${encodeURIComponent(postSlug)}" class="read-more-pill">Baca catatan ›</a>
         </article>
       `;
     }).join("");
@@ -100,7 +126,7 @@
     );
 
     if (index === -1) {
-      appContainer.innerHTML = `<div class="post-content"><p>Catatan tidak ditemukan.</p><p><a href="./">← Kembali ke daftar</a></p></div>`;
+      appContainer.innerHTML = `<div class="post-card-wrap"><p>Catatan tidak ditemukan.</p><p style="margin-top:12px;"><a href="./" class="read-more-pill">← Kembali ke daftar</a></p></div>`;
       return;
     }
 
@@ -116,45 +142,49 @@
 
     const hasH1 = /<h1[^>]*>/i.test(cleanContent);
     const titleBlock = hasH1 ? "" : `<h1>${post.title}</h1>`;
+    const readMin = calcReadMinutes(cleanContent);
 
     const prevHtml = prevPost
-      ? `<a href="?post=${encodeURIComponent(prevPost.slug || makeSlug(prevPost.title, "post-" + (index - 1)))}" style="font-size:0.85rem;">← ${prevPost.title}</a>`
-      : `<span></span>`;
+      ? `<a class="post-nav-card" href="?post=${encodeURIComponent(prevPost.slug || makeSlug(prevPost.title, "post-" + (index - 1)))}"><span class="post-nav-dir">‹ Sebelumnya</span><span>${prevPost.title}</span></a>`
+      : `<div></div>`;
     const nextHtml = nextPost
-      ? `<a href="?post=${encodeURIComponent(nextPost.slug || makeSlug(nextPost.title, "post-" + (index + 1)))}" style="font-size:0.85rem; text-align:right;">${nextPost.title} →</a>`
-      : `<span></span>`;
+      ? `<a class="post-nav-card is-next" href="?post=${encodeURIComponent(nextPost.slug || makeSlug(nextPost.title, "post-" + (index + 1)))}"><span class="post-nav-dir">Berikutnya ›</span><span>${nextPost.title}</span></a>`
+      : `<div></div>`;
 
     appContainer.innerHTML = `
-      <div style="margin-bottom: 16px; display:flex; justify-content:space-between; align-items:center;">
-        <a href="./" style="font-family: var(--font-mono); font-size: 0.85rem;">← Kembali ke daftar</a>
-        <button type="button" id="btn-share-link" class="btn-copy-snippet">Salin Link</button>
+      <div class="post-topbar">
+        <a href="./" class="nav-pill-btn">‹ Kembali ke daftar</a>
+        <button type="button" id="btn-share-link" class="nav-pill-btn">Salin Link</button>
       </div>
-      <article class="post-content">
-        <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px;">
-          Dipublikasikan: ${post.date || "-"}
+      <div class="post-card-wrap">
+        <div class="post-meta-bar">
+          ${post.tags ? `<span class="tag-pill">#${post.tags}</span>` : ""}
+          <span>Dipublikasikan: ${post.date || "-"}</span>
+          <span>•</span>
+          <span>Estimasi baca: ${readMin} mnt</span>
         </div>
-        ${titleBlock}
-        ${cleanContent}
-      </article>
-      <div style="display:flex; justify-content:space-between; gap:16px; margin-top:20px; padding-top:16px; border-top:1px solid var(--border-subtle);">
-        ${prevHtml}
-        ${nextHtml}
+        <article class="post-content">
+          ${titleBlock}
+          ${cleanContent}
+        </article>
       </div>
+      ${(prevPost || nextPost) ? `<div class="post-nav-grid">${prevHtml}${nextHtml}</div>` : ""}
     `;
 
     const shareBtn = document.getElementById("btn-share-link");
     if (shareBtn) {
-      shareBtn.onclick = () => {
-        navigator.clipboard.writeText(window.location.href).then(() => {
-          shareBtn.textContent = "Link Tersalin ✓";
-          shareBtn.classList.add("copied");
-          setTimeout(() => { shareBtn.textContent = "Salin Link"; shareBtn.classList.remove("copied"); }, 2000);
-        });
-      };
+      shareBtn.onclick = () => copyWithFeedback(window.location.href, shareBtn, "Salin Link", "Tersalin ✓");
     }
 
     enhanceCodeBlocks(appContainer);
     runEmbeddedScripts(appContainer);
+
+    window.addEventListener("scroll", () => {
+      if (!progressBar) return;
+      const top = window.scrollY || document.documentElement.scrollTop;
+      const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      progressBar.style.width = h > 0 ? Math.min(100, (top / h) * 100) + "%" : "0%";
+    }, { passive: true });
   }
 
   async function init() {
@@ -183,7 +213,7 @@
         });
       }
     } catch (err) {
-      appContainer.innerHTML = `<div class="post-content"><p style="color:#f87171;">Error: ${err.message}</p></div>`;
+      appContainer.innerHTML = `<div class="post-card-wrap"><p style="color:#f87171;">Error: ${err.message}</p></div>`;
     }
   }
 

@@ -140,7 +140,7 @@
 
   async function init() {
     try {
-      const res = await fetch("./data/posts.json?t=" + Date.now());
+      const res = await fetch("./data/posts.json?t=" + Date.now()));
       if (!res.ok) throw new Error("Gagal memuat data/posts.json");
       allPosts = await res.json();
 

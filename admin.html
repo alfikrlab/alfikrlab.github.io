@@ -49,6 +49,10 @@
       <h2 id="form-heading">Tulis Catatan Baru</h2>
       <input type="hidden" id="edit-index" value="-1" />
       <label>Judul Catatan</label><input type="text" id="post-title" />
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div><label>Tag / Kategori (Opsional)</label><input type="text" id="post-tags" placeholder="Contoh: JavaScript, UI" /></div>
+        <div><label>Ringkasan Singkat (Opsional)</label><input type="text" id="post-excerpt" placeholder="Tampil di kartu depan..." /></div>
+      </div>
       <label>Konten HTML / Teks</label><textarea id="post-content"></textarea>
       <div class="row">
         <button type="button" onclick="publishPost()">Publikasikan</button>
@@ -99,15 +103,15 @@
       const list = document.getElementById("posts-list");
       list.innerHTML = postsData.length ? postsData.map((p, i) => `<div class="post-item"><div><strong>${p.title}</strong><div style="font-size:0.8rem;color:var(--muted);">${p.date||""}</div></div><div style="display:flex;gap:6px;"><button type="button" class="sec" style="padding:6px 10px;font-size:0.8rem;" onclick="editPost(${i})">Edit</button><button type="button" class="del" onclick="deletePost(${i})">Hapus</button></div></div>`).join("") : "<p style='color:var(--muted);'>Kosong.</p>";
     }
-    function editPost(i) { document.getElementById("edit-index").value = i; document.getElementById("form-heading").textContent = "Edit Catatan"; document.getElementById("post-title").value = postsData[i].title; document.getElementById("post-content").value = postsData[i].content; window.scrollTo({top:0,behavior:"smooth"}); }
-    function resetForm() { document.getElementById("edit-index").value = "-1"; document.getElementById("form-heading").textContent = "Tulis Catatan Baru"; document.getElementById("post-title").value = ""; document.getElementById("post-content").value = ""; document.getElementById("preview-box").style.display = "none"; }
+    function editPost(i) { document.getElementById("edit-index").value = i; document.getElementById("form-heading").textContent = "Edit Catatan"; document.getElementById("post-title").value = postsData[i].title; document.getElementById("post-tags").value = postsData[i].tags || ""; document.getElementById("post-excerpt").value = postsData[i].excerpt || ""; document.getElementById("post-content").value = postsData[i].content; window.scrollTo({top:0,behavior:"smooth"}); }
+    function resetForm() { document.getElementById("edit-index").value = "-1"; document.getElementById("form-heading").textContent = "Tulis Catatan Baru"; document.getElementById("post-title").value = ""; document.getElementById("post-tags").value = ""; document.getElementById("post-excerpt").value = ""; document.getElementById("post-content").value = ""; document.getElementById("preview-box").style.display = "none"; }
     function togglePreview() { const b = document.getElementById("preview-box"); b.style.display = b.style.display === "block" ? "none" : "block"; if (b.style.display === "block") b.innerHTML = document.getElementById("post-content").value; }
     async function publishPost() {
-      const title = document.getElementById("post-title").value.trim(), content = document.getElementById("post-content").value.trim(), idx = parseInt(document.getElementById("edit-index").value, 10);
+      const title = document.getElementById("post-title").value.trim(), tags = document.getElementById("post-tags").value.trim(), excerpt = document.getElementById("post-excerpt").value.trim(), content = document.getElementById("post-content").value.trim(), idx = parseInt(document.getElementById("edit-index").value, 10);
       if (!title || !content) return alert("Isi judul dan konten!");
       const slug = title.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-").slice(0, 60);
       const now = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
-      if (idx >= 0) postsData[idx] = { ...postsData[idx], title, slug, content }; else postsData.push({ title, slug, date: now, content });
+      if (idx >= 0) postsData[idx] = { ...postsData[idx], title, slug, tags, excerpt, content }; else postsData.push({ title, slug, date: now, tags, excerpt, content });
       await syncToGitHub(idx >= 0 ? "Edit: " + title : "Tambah: " + title); resetForm();
     }
     async function deletePost(i) { if (!confirm("Hapus?")) return; const r = postsData.splice(i, 1)[0]; await syncToGitHub("Hapus: " + r.title); }

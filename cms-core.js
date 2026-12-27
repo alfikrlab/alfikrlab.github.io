@@ -80,7 +80,7 @@
       return `
         <article class="article-card">
           <div style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 6px;">
-            ${post.date || ""}
+            ${post.date || ""} ${post.tags ? `<span style="margin-left:8px; color:var(--accent);">#${post.tags}</span>` : ""}
           </div>
           <h2 style="margin: 0 0 10px; font-size: 1.28rem; line-height: 1.35;">
             <a href="?post=${encodeURIComponent(postSlug)}" style="color: var(--text-primary);">${post.title || "Tanpa Judul"}</a>
@@ -177,7 +177,7 @@
         searchInput.addEventListener("input", (e) => {
           const q = e.target.value.toLowerCase().trim();
           const filtered = allPosts.filter(
-            (p) => (p.title || "").toLowerCase().includes(q) || (p.content || "").toLowerCase().includes(q)
+            (p) => (p.title || "").toLowerCase().includes(q) || (p.content || "").toLowerCase().includes(q) || (p.tags || "").toLowerCase().includes(q)
           );
           renderPostList(filtered);
         });

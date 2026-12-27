@@ -61,7 +61,7 @@
     <div class="card"><h2>Daftar Artikel</h2><div id="posts-list"></div></div>
   </div>
   <script>
-    const API = "https:" + chr(47)*2 + "https://github.com" + chr(47) + "repos";
+    const API = "https:" + String.fromCharCode(47,47) + "https://github.com" + String.fromCharCode(47) + "repos";
     let postsData = [], fileSha = "";
     function initAuth() {
       document.getElementById("gh-owner").value = localStorage.getItem("cms_owner") || "alfikrlab";

@@ -2,22 +2,27 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://lab.alfikr.my.id/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://lab.alfikr.my.id/?post=setup-workspace-ngoding-web-di-android-pakai-termux-amp-acod</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://lab.alfikr.my.id/?post=eksperimen-desain-dark-neumorphism-dengan-css-murni</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://lab.alfikr.my.id/?post=kode-html-javascript-menyembunyikan-email-di-halaman-kontak-</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://lab.alfikr.my.id/?post=membangun-web-app-google-dork-query-builder-tanpa-ai-100-lok</loc>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.8</priority>
   </url>
 </urlset>

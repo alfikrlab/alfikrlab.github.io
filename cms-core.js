@@ -175,7 +175,7 @@
     const prevPost = index > 0 ? posts[index - 1] : null;
     const nextPost = index < posts.length - 1 ? posts[index + 1] : null;
 
-    document.title = `${post.title} — alfikr_lab`;
+    document.title = `${post.title} — Alfikr Themes`;
 
     let cleanContent = (post.content || "").trim()
       .replace(/^<article[^>]*class=["'][^"']*post-content[^"']*["'][^>]*>/i, "")

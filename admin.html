@@ -9,7 +9,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet" />
 
   <script>
     (function () {
@@ -118,7 +118,13 @@
       gap: 7px;
       white-space: nowrap;
     }
-    .brand-petri svg { width: 19px; height: 19px; display: block; }
+    .brand-petri {
+      font-family: 'Reem Kufi', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
     .brand-dot {
       width: 8px;
       height: 8px;
@@ -383,14 +389,7 @@
     <div class="card">
       <div class="card-head">
         <span class="brand">
-          <span class="brand-petri" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.9" fill="var(--accent-soft)"/>
-              <circle cx="12" cy="12" r="6.8" stroke="var(--accent)" stroke-opacity="0.45" stroke-width="1.2" fill="none"/>
-              <circle cx="9.2" cy="9.5" r="1.8" fill="var(--accent)"/>
-              <circle cx="14.5" cy="13.5" r="1.4" fill="var(--accent)"/>
-            </svg>
-          </span>
+          <span class="brand-petri" aria-hidden="true">الفكر</span>
           <span>Alfikr CMS v2</span>
           <span class="brand-dot"></span>
         </span>
@@ -417,14 +416,7 @@
       <div class="container">
         <header class="adm-header">
           <span class="brand">
-            <span class="brand-petri" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.9" fill="var(--accent-soft)"/>
-                <circle cx="12" cy="12" r="6.8" stroke="var(--accent)" stroke-opacity="0.45" stroke-width="1.2" fill="none"/>
-                <circle cx="9.2" cy="9.5" r="1.8" fill="var(--accent)"/>
-                <circle cx="14.5" cy="13.5" r="1.4" fill="var(--accent)"/>
-              </svg>
-            </span>
+            <span class="brand-petri" aria-hidden="true">الفكر</span>
             <span>Alfikr CMS</span>
             <span class="brand-dot" title="Terhubung ke GitHub"></span>
           </span>

@@ -20,8 +20,8 @@
     "slug": "kode-html-javascript-menyembunyikan-email-di-halaman-kontak-"
   },
   {
-    "title": "Membangun Web App Google Dork Query Builder Tanpa AI (100% Lokal di Android)",
-    "slug": "membangun-web-app-google-dork-query-builder-tanpa-ai-100-lok",
+    "title": "Membangun Web App Google Search Operators(Dork) Query Builder Tanpa AI (100% Lokal di Android)",
+    "slug": "membangun-web-app-google-search-operatorsdork-query-builder-",
     "date": "27 Des 2026",
     "tags": "Lab Notes, No-AI, OSINT, Termux, Acode",
     "excerpt": "Eksperimen merakit query pencarian terstruktur secara rule-based dan offline-first di Termux/Acode tanpa bergantung pada kuota API AI.",

@@ -26,8 +26,48 @@
   }
 
   function copyWithFeedback(text, btn, defaultText, okText) {
-    const done = () => { btn.textContent = okText; setTimeout(() => { btn.textContent = defaultText; }, 2000); };
-    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done).catch(() => {}); }
+    const done = () => {
+      btn.textContent = okText;
+      setTimeout(() => { btn.textContent = defaultText; }, 2000);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(() => {});
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  }
+
+  function enhanceCodeBlocks(root) {
+    root.querySelectorAll("pre").forEach((pre) => {
+      if (pre.parentElement && pre.parentElement.classList.contains("code-wrapper")) return;
+      const wrapper = document.createElement("div");
+      wrapper.className = "code-wrapper";
+      const header = document.createElement("div");
+      header.className = "code-header";
+      const codeEl = pre.querySelector("code");
+      let lang = "SNIPPET";
+      if (codeEl && codeEl.className) {
+        const m = codeEl.className.match(/language-(\w+)/);
+        if (m) lang = m[1].toUpperCase();
+      }
+      const label = document.createElement("span");
+      label.textContent = lang;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-copy-snippet";
+      btn.textContent = "Salin Kode";
+      btn.onclick = () => copyWithFeedback(codeEl ? codeEl.innerText : pre.innerText, btn, "Salin Kode", "Tersalin ✓");
+      header.append(label, btn);
+      pre.parentNode.insertBefore(wrapper, pre);
+      wrapper.append(header, pre);
+    });
   }
 
   function runEmbeddedScripts(container) {
@@ -136,6 +176,7 @@
     appContainer.innerHTML = `<div class="post-topbar"><a href="./" class="nav-pill-btn">‹ Beranda Lab</a><button type="button" id="btn-share-link" class="nav-pill-btn">Salin Link</button></div><div class="post-card-wrap"><article class="post-content" id="labArticleBody">${hasH1 ? "" : `<h1>${escHtml(page.title)}</h1>`}${page.content || ""}</article></div>`;
     const shareBtn = document.getElementById("btn-share-link");
     if (shareBtn) shareBtn.onclick = () => copyWithFeedback(window.location.href, shareBtn, "Salin Link", "Tersalin ✓");
+    enhanceCodeBlocks(appContainer);
     runEmbeddedScripts(appContainer);
   }
 
@@ -157,6 +198,7 @@
     appContainer.innerHTML = `<div class="post-topbar"><a href="./" class="nav-pill-btn">‹ Beranda</a><button type="button" id="btn-share-link" class="nav-pill-btn">Salin Link</button></div><div class="post-card-wrap"><div class="post-meta-bar">${tagsHtml}<span>${escHtml(post.date || "-")}</span></div><article class="post-content" id="labArticleBody">${hasH1 ? "" : `<h1>${escHtml(post.title)}</h1>`}${post.content || ""}</article></div>${(prevPost || nextPost) ? `<div class="post-nav-grid">${prevHtml}${nextHtml}</div>` : ""}`;
     const shareBtn = document.getElementById("btn-share-link");
     if (shareBtn) shareBtn.onclick = () => copyWithFeedback(window.location.href, shareBtn, "Salin Link", "Tersalin ✓");
+    enhanceCodeBlocks(appContainer);
     runEmbeddedScripts(appContainer);
   }
 

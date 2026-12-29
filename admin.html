@@ -197,7 +197,7 @@
     label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin: 12px 0 6px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
-    input, textarea {
+    input, select, textarea {
       width: 100%;
       background: var(--bg-inset);
       color: var(--text-primary);
@@ -457,6 +457,12 @@
 
         <input type="hidden" id="edit-index" value="-1" />
 
+                 <label>Tipe Konten</label>
+        <select id="post-type" onchange="updateEditorMetrics()">
+          <option value="post">Catatan Blog (?post=...)</option>
+          <option value="page">Halaman Statis (?page=... — Tampil di Header)</option>
+        </select>
+ 
         <label>Judul Catatan</label>
         <input type="text" id="post-title" placeholder="Tulis judul eksperimen atau catatan..." />
         <div class="slug-hint" id="slug-hint">URL: <span>?post=...</span></div>
@@ -627,7 +633,9 @@
       }
 
       list.innerHTML = items.map(({ p, i }) => {
-        const slug = p.slug || makeSlug(p.title, "post-" + i);
+        const prefix = p.type === "page" ? "page" : "post";
+        const slug = p.slug || makeSlug(p.title, prefix + "-" + i);
+        const pageBadge = p.type === "page" ? `<span class="tag-pill" style="background:rgba(16,185,129,0.16);color:#10b981;">Halaman Statis</span>` : "";
         const tagBadges = (p.tags || "").split(",").map(t => t.trim()).filter(Boolean)
           .map(t => `<span class="tag-pill">#${escHtml(t)}</span>`).join("");
         return `
@@ -635,12 +643,13 @@
             <div class="post-item-info">
               <div class="post-item-title">${escHtml(p.title)}</div>
               <div class="post-item-meta">
+                ${pageBadge}
                 ${tagBadges}
                 <span>${escHtml(p.date || "")}</span>
               </div>
             </div>
             <div class="post-item-acts">
-              <a class="btn btn-sec btn-sm" href="./?post=${encodeURIComponent(slug)}" target="_blank" rel="noopener">Lihat</a>
+              <a class="btn btn-sec btn-sm" href="./?${prefix}=${encodeURIComponent(slug)}" target="_blank" rel="noopener">Lihat</a>
               <button type="button" class="btn btn-sec btn-sm" onclick="editPost(${i})">Edit</button>
               <button type="button" class="btn btn-del btn-sm" onclick="deletePost(${i})">Hapus</button>
             </div>
@@ -651,7 +660,8 @@
 
     function editPost(i) {
       document.getElementById("edit-index").value = i;
-      document.getElementById("form-heading").textContent = "Edit Catatan";
+      document.getElementById("post-type").value = postsData[i].type || "post";
+      document.getElementById("form-heading").textContent = postsData[i].type === "page" ? "Edit Halaman Statis" : "Edit Catatan";
       document.getElementById("edit-badge").classList.add("show");
       document.getElementById("btn-publish").textContent = "Simpan Perubahan";
       document.getElementById("btn-reset").textContent = "Batal Edit";
@@ -666,6 +676,7 @@
 
     function resetForm(clearDraft = false) {
       document.getElementById("edit-index").value = "-1";
+      document.getElementById("post-type").value = "post";
       document.getElementById("form-heading").textContent = "Tulis Catatan Baru";
       document.getElementById("edit-badge").classList.remove("show");
       document.getElementById("btn-publish").textContent = "Publikasikan";
@@ -737,9 +748,10 @@
     }
 
     function updateEditorMetrics() {
+      const type = document.getElementById("post-type").value;
       const title = document.getElementById("post-title").value.trim();
       const slug = makeSlug(title, "...");
-      document.getElementById("slug-hint").innerHTML = `URL: <span>?post=${escHtml(slug)}</span>`;
+      document.getElementById("slug-hint").innerHTML = `URL: <span>?${type}=${escHtml(slug)}</span>`;
 
       const raw = document.getElementById("post-content").value.replace(/<[^>]*>?/gm, " ").trim();
       const words = raw ? raw.split(/\s+/).length : 0;
@@ -759,6 +771,7 @@
       if (document.getElementById("edit-index").value === "-1") {
         try {
           const draft = {
+            type: document.getElementById("post-type").value,
             title: document.getElementById("post-title").value,
             tags: document.getElementById("post-tags").value,
             excerpt: document.getElementById("post-excerpt").value,
@@ -781,6 +794,7 @@
         if (!raw) return;
         const d = JSON.parse(raw);
         if (d && (d.title || d.content)) {
+          document.getElementById("post-type").value = d.type || "post";
           document.getElementById("post-title").value = d.title || "";
           document.getElementById("post-tags").value = d.tags || "";
           document.getElementById("post-excerpt").value = d.excerpt || "";
@@ -796,6 +810,7 @@
     });
 
     async function publishPost() {
+      const type = document.getElementById("post-type").value;
       const title = document.getElementById("post-title").value.trim();
       const tags = document.getElementById("post-tags").value.trim();
       const excerpt = document.getElementById("post-excerpt").value.trim();
@@ -803,14 +818,14 @@
       const idx = parseInt(document.getElementById("edit-index").value, 10);
       if (!title || !content) return alert("Isi judul dan konten!");
 
-      const slug = makeSlug(title, "post-" + Date.now());
+      const slug = makeSlug(title, (type === "page" ? "page-" : "post-") + Date.now());
       const now = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
       const backup = [...postsData];
 
       if (idx >= 0) {
-        postsData[idx] = { ...postsData[idx], title, slug, tags, excerpt, content };
+        postsData[idx] = { ...postsData[idx], type, title, slug, tags, excerpt, content };
       } else {
-        postsData.push({ title, slug, date: now, tags, excerpt, content });
+        postsData.push({ type, title, slug, date: now, tags, excerpt, content });
       }
 
       const ok = await syncToGitHub(idx >= 0 ? "Edit: " + title : "Tambah: " + title);

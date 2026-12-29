@@ -4,7 +4,7 @@ import re
 from datetime import datetime
 from urllib.parse import quote
 
-SITE_URL = "https://alfikr.my.id"
+SITE_URL = "https://lab.alfikr.my.id"
 DATA_FILE = "data/posts.json"
 SITEMAP_FILE = "sitemap.xml"
 ROBOTS_FILE = "robots.txt"

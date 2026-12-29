@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" id="lab-theme-color" content="#131519" />
-  <title>alfikr_lab — Catatan Eksperimen Web &amp; Kode</title>
+  <title>Alfikr|Lab — Catatan Eksperimen Web &amp; Kode</title>
   <meta name="description" content="Catatan eksperimen web, kode, dan pemikiran teknis oleh Alfikr." />
   <link rel="icon" type="image/png" href="favicon.png" />
 
@@ -256,7 +256,28 @@
     }
     .sheet-item:hover { border-color: var(--accent); color: var(--accent); }
     .sheet-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    /* Theme Popover (AlfikrWorks Style) */
+    .theme-popover {
+      position: fixed; right: 16px; bottom: 82px; z-index: 160;
+      width: 260px; background: var(--bg-card);
+      border: 1px solid var(--border-strong); border-radius: 22px;
+      padding: 16px; box-shadow: 0 14px 34px rgba(0,0,0,0.55);
+      display: none;
+    }
+    .theme-popover.open { display: block; }
+    .tp-lbl { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; color: var(--text-dim); letter-spacing: 0.8px; margin-bottom: 8px; display: block; }
+    .tp-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .tp-mode-btn {
+      padding: 8px 10px; border-radius: 12px; border: 1px solid var(--border-subtle);
+      background: var(--bg-inset); color: var(--text-secondary);
+      font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .tp-mode-btn.active { border-color: var(--accent); color: var(--accent); }
+    .tp-colors { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 14px; background: var(--bg-inset); }
+    .tp-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: transform 0.15s; }
+    .tp-dot.active { border-color: #ffffff; transform: scale(1.12); }
 
+      
     @media (max-width: 520px) {
       .post-nav-grid { grid-template-columns: 1fr; }
       .post-nav-card.is-next { text-align: left; }
@@ -269,7 +290,7 @@
       <header class="lab-header">
         <a href="./" class="brand">
           <span class="brand-ar">الفكر</span>
-          <span id="hdr-sitename">alfikr_lab</span>
+          <span id="hdr-sitename">Alfikr|Lab</span>
           <span class="brand-dot" title="Online"></span>
         </a>
         <div class="hdr-right">
@@ -317,6 +338,22 @@
     </div>
     <div id="sheetBody"></div>
   </div>
+  <!-- Theme Popover (AlfikrWorks Style) -->
+  <div class="theme-popover" id="themePopover">
+    <span class="tp-lbl">DISPLAY MODE</span>
+    <div class="tp-modes">
+      <button type="button" class="tp-mode-btn" id="tp-light" onclick="setLabMode('light')">☀️ Light</button>
+      <button type="button" class="tp-mode-btn" id="tp-dark" onclick="setLabMode('dark')">🌙 Dark</button>
+    </div>
+    <span class="tp-lbl">ACCENT COLOR</span>
+    <div class="tp-colors">
+      <button type="button" class="tp-dot" data-acc="#38bdf8" style="background:#38bdf8;" onclick="setLabAccent('#38bdf8')" aria-label="Biru"></button>
+      <button type="button" class="tp-dot" data-acc="#10b981" style="background:#10b981;" onclick="setLabAccent('#10b981')" aria-label="Hijau"></button>
+      <button type="button" class="tp-dot" data-acc="#a855f7" style="background:#a855f7;" onclick="setLabAccent('#a855f7')" aria-label="Ungu"></button>
+      <button type="button" class="tp-dot" data-acc="#f59e0b" style="background:#f59e0b;" onclick="setLabAccent('#f59e0b')" aria-label="Emas"></button>
+      <button type="button" class="tp-dot" data-acc="#f43f5e" style="background:#f43f5e;" onclick="setLabAccent('#f43f5e')" aria-label="Merah"></button>
+    </div>
+  </div>
 
   <!-- Bottom Navigation Bar -->
   <div class="bottom-nav-wrap">
@@ -343,15 +380,42 @@
       </button>
     </nav>
   </div>
-
   <script>
     function toggleLabTheme() {
-      var cur = document.documentElement.getAttribute("data-theme") || "dark";
-      var next = cur === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      try { localStorage.setItem("lab_theme", next); } catch (e) {}
+      var pop = document.getElementById("themePopover");
+      if (pop) pop.classList.toggle("open");
+      syncThemePopover();
     }
+    function setLabMode(mode) {
+      document.documentElement.setAttribute("data-theme", mode);
+      try { localStorage.setItem("lab_theme", mode); } catch (e) {}
+      syncThemePopover();
+    }
+    function setLabAccent(hex) {
+      document.documentElement.style.setProperty("--accent", hex);
+      document.documentElement.style.setProperty("--accent-soft", hex + "24");
+      try { localStorage.setItem("lab_accent", hex); } catch (e) {}
+      syncThemePopover();
+    }
+    function syncThemePopover() {
+      var mode = document.documentElement.getAttribute("data-theme") || "dark";
+      var acc = localStorage.getItem("lab_accent") || getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+      var bl = document.getElementById("tp-light"), bd = document.getElementById("tp-dark");
+      if (bl) bl.classList.toggle("active", mode === "light");
+      if (bd) bd.classList.toggle("active", mode === "dark");
+      document.querySelectorAll(".tp-dot").forEach(function (el) {
+        el.classList.toggle("active", el.getAttribute("data-acc") === acc);
+      });
+    }
+    document.addEventListener("click", function (e) {
+      var pop = document.getElementById("themePopover");
+      var btn = document.getElementById("bnav-theme");
+      if (pop && pop.classList.contains("open") && !pop.contains(e.target) && btn && !btn.contains(e.target)) {
+        pop.classList.remove("open");
+      }
+    });
   </script>
-  <script src="cms-core.js?v=11"></script>
+  <script src="cms-core.js?v=12"></script>
 </body>
 </html>
+

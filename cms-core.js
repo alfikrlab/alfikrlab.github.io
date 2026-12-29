@@ -146,9 +146,19 @@
   };
   function extractCleanExcerpt(post) {
     if (post.excerpt) return escHtml(post.excerpt);
-    const rawText = (post.content || "").replace(/<[^>]*>?/gm, " ").replace(/\s+/g, " ").trim();
-    return escHtml(rawText.slice(0, 145) + (rawText.length > 145 ? "..." : ""));
+    let html = (post.content || "")
+      .replace(/<style[\s\S]*?<\/style>/gi, "")
+      .replace(/<script[\s\S]*?<\/script>/gi, "")
+      .replace(/<h1[^>]*>[\s\S]*?<\/h1>/gi, "")
+      .replace(/<div[^>]*class=["'][^"']*(?:meta|badge|tag|date)[^"']*["'][^>]*>[\s\S]*?<\/div>/gi, "");
+    const pMatch = html.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+    const tmp = document.createElement("div");
+    tmp.innerHTML = pMatch ? pMatch[1] : html;
+    const rawText = (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
+    const snippet = rawText.slice(0, 145) + (rawText.length > 145 ? "..." : "");
+    return escHtml(snippet);
   }
+
 
   function renderPostList(posts, activeTag) {
     if (heroSection) heroSection.style.display = "block";

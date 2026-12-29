@@ -71,16 +71,16 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body {
       background: var(--bg-page); color: var(--text-secondary);
       font-family: var(--font-ui); line-height: 1.65;
-      min-height: 100vh; padding-bottom: 92px;
+      min-height: 100vh; padding-bottom: 96px;
       transition: background 0.25s ease, color 0.25s ease;
     }
     a { color: var(--accent); text-decoration: none; }
     img { max-width: 100%; height: auto; border-radius: 14px; }
     .container { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 14px; }
-
     /* Top Bar */
     .lab-header-wrap { position: sticky; top: 0; z-index: 90; padding: 10px 0; background: var(--bg-page); }
     .lab-header {
@@ -151,6 +151,7 @@
       background: var(--bg-inset); color: var(--text-primary); font-family: var(--font-ui); font-size: 0.88rem; outline: none;
       box-shadow: inset 2px 2px 6px var(--shadow-inset-dark), inset -2px -2px 6px var(--shadow-inset-light);
     }
+
     /* Article Cards & Single View */
     .article-card {
       background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 20px;
@@ -177,6 +178,7 @@
     .post-card-wrap {
       background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 22px; padding: 22px 20px;
       box-shadow: 10px 10px 24px var(--shadow-dark), -7px -7px 18px var(--shadow-light);
+      overflow: hidden;
     }
     .post-meta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; background: var(--bg-inset); font-size: 0.76rem; color: var(--text-muted); margin-bottom: 18px; }
     .post-content { font-family: var(--font-body); font-size: 1rem; line-height: 1.82; color: var(--text-secondary); overflow-wrap: anywhere; }
@@ -186,11 +188,15 @@
     .post-content ul, .post-content ol { margin: 0 0 16px 20px; }
     .post-content li { margin-bottom: 6px; }
     .post-content :not(pre) > code { font-family: var(--font-mono); font-size: 0.84em; background: var(--bg-inset); color: var(--accent); padding: 2px 6px; border-radius: 6px; }
-
+    .post-content pre {
+      background: #0d1016; color: #e2e8f0; padding: 14px; border-radius: 14px;
+      overflow-x: auto; max-width: 100%; margin: 16px 0;
+      font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.6;
+    }
     .code-wrapper { margin: 18px 0; border-radius: 14px; background: #0d1016; border: 1px solid rgba(255,255,255,0.08); overflow: hidden; }
     .code-header { display: flex; justify-content: space-between; align-items: center; padding: 7px 12px; background: #151923; font-family: var(--font-mono); font-size: 0.72rem; color: #94a3b8; }
     .btn-copy-snippet { background: #1e2433; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.12); padding: 4px 9px; border-radius: 7px; font-size: 0.72rem; cursor: pointer; }
-    .code-wrapper pre { margin: 0 !important; padding: 14px !important; overflow-x: auto; color: #e2e8f0; font-family: var(--font-mono); font-size: 0.82rem; }
+    .code-wrapper pre { margin: 0 !important; padding: 14px !important; overflow-x: auto; color: #e2e8f0; font-family: var(--font-mono); font-size: 0.82rem; border-radius: 0 !important; }
 
     .filter-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; margin-bottom: 14px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border-subtle); font-size: 0.84rem; }
     .post-nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
@@ -198,13 +204,13 @@
     .post-nav-dir { font-size: 0.7rem; color: var(--text-dim); }
     .post-nav-card.is-next { text-align: right; }
 
-    /* Bottom Floating Navigation Bar (AlfikrWorks Edition) */
+    /* Bottom Floating Navigation Bar */
     .bottom-nav-wrap {
       position: fixed; bottom: 12px; left: 0; right: 0; z-index: 120;
       padding: 0 12px; pointer-events: none;
     }
     .bottom-nav {
-      max-width: 520px; margin: 0 auto; pointer-events: auto;
+      width: 100%; max-width: 520px; margin: 0 auto; pointer-events: auto;
       background: var(--bg-header); backdrop-filter: blur(14px);
       border: 1px solid var(--border-strong); border-radius: 22px;
       padding: 7px 10px;
@@ -225,7 +231,7 @@
       box-shadow: 0 4px 14px var(--accent-soft);
     }
 
-    /* Floating Bottom Sheet Drawer (Menu Halaman & Topik) */
+    /* Floating Bottom Sheet Drawer */
     .sheet-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(4px);
       z-index: 140; opacity: 0; visibility: hidden; transition: all 0.22s ease;
@@ -267,14 +273,13 @@
           <span class="brand-dot" title="Online"></span>
         </a>
         <div class="hdr-right">
-          <a href="https://alfikr.my.id" class="pill-mini" target="_blank" rel="noopener">Blog ↗</a>
-          <a href="./admin.html" class="pill-mini">Admin</a>
+          <a href="https://alfikr.my.id" class="pill-mini" target="_blank" rel="noopener">Blog Utama ↗</a>
         </div>
       </header>
     </div>
   </div>
 
-  <!-- Kartu Profil Penulis & Sampul (AlfikrWorks Edition) -->
+  <!-- Kartu Profil Penulis & Sampul -->
   <section class="profile-wrap" id="hero-section">
     <div class="container">
       <div class="profile-card">
@@ -313,7 +318,7 @@
     <div id="sheetBody"></div>
   </div>
 
-  <!-- Bottom Navigation Bar (5 Tombol Persis AlfikrWorks) -->
+  <!-- Bottom Navigation Bar -->
   <div class="bottom-nav-wrap">
     <nav class="bottom-nav" aria-label="Navigasi Bawah">
       <button type="button" class="bnav-btn active" id="bnav-home" onclick="goLabHome()">
@@ -347,6 +352,6 @@
       try { localStorage.setItem("lab_theme", next); } catch (e) {}
     }
   </script>
-  <script src="cms-core.js?v=10"></script>
+  <script src="cms-core.js?v=11"></script>
 </body>
 </html>

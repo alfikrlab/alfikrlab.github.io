@@ -44,5 +44,14 @@
     "tags": "",
     "excerpt": "",
     "content": "<h1>Kebijakan Privasi (Privacy Policy)</h1>\n<p>Kebijakan Privasi ini berlaku untuk seluruh aplikasi mobile, alat web, dan perangkat lunak yang dikembangkan di bawah naungan <strong>Alfikr Lab</strong> (termasuk <em>AlfikrWorks</em> dan aplikasi lainnya).</p>\n\n<h2>1. Penyimpanan Data Lokal (Local-First)</h2>\n<p>Seluruh konfigurasi pengguna—termasuk kunci API (<em>API Keys</em>), riwayat percakapan, pengaturan profil, dan catatan proyek—disimpan <strong>100% secara lokal di penyimpanan perangkat pengguna (<code>localStorage</code>)</strong>.</p>\n\n<h2>2. Tanpa Server Pengumpul Data</h2>\n<p>Pengembang (<em>Alfikr Lab / lab.alfikr.my.id</em>) tidak mengoperasikan server perantara untuk merekam, mengumpulkan, atau menyimpan salinan data maupun kredensial milik pengguna.</p>\n\n<h2>3. Koneksi Layanan Pihak Ketiga</h2>\n<p>Pada aplikasi yang terhubung ke layanan AI eksternal (sistem <em>Bring Your Own Key</em>), permintaan dikirimkan langsung dari perangkat pengguna ke penyedia resmi yang dipilih pengguna dan tunduk pada kebijakan privasi penyedia tersebut.</p>\n\n<h2>4. Kontrol Penuh Pengguna</h2>\n<p>Pengguna memegang kendali penuh dan dapat menghapus seluruh data aplikasi kapan saja melalui menu pengaturan perangkat masing-masing.</p>"
+  },
+  {
+    "type": "page",
+    "title": "Disclaimer",
+    "slug": "disclaimer",
+    "date": "29 Des 2026",
+    "tags": "",
+    "excerpt": "",
+    "content": "<h1>Penafian (Disclaimer)</h1>\n<p>Penafian ini berlaku untuk penggunaan seluruh aplikasi dan perangkat lunak yang dirilis oleh <strong>Alfikr Lab</strong>.</p>\n\n<h2>1. Penggunaan Asisten AI &amp; Alat Otomasi</h2>\n<p>Seluruh teks, saran strategi, ide konten, maupun potongan kode yang dihasilkan oleh fitur berbasis kecerdasan buatan (AI) bersifat sebagai alat bantu produktivitas. Pengguna bertanggung jawab sepenuhnya untuk meninjau, menguji, dan memverifikasi ulang setiap hasil sebelum diterapkan pada proyek produksi maupun keputusan bisnis.</p>\n\n<h2>2. Ketersediaan Layanan Pihak Ketiga</h2>\n<p>Kestabilan akses, kecepatan respons, dan batas kuota penggunaan API bergantung sepenuhnya pada kebijakan serta status server penyedia layanan yang dikonfigurasi oleh pengguna.</p>\n\n<h2>3. Masukan &amp; Laporan Bug</h2>\n<p>Apabila menemukan kendala teknis atau memiliki saran pengembangan untuk aplikasi kami, silakan hubungi pengembang melalui halaman <a href=\"https://alfikr.my.id\" target=\"_blank\" rel=\"noopener\">Kontak Resmi Alfikr</a>.</p>"
   }
 ]

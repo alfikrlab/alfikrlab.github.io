@@ -5,9 +5,10 @@
   const searchInput = document.getElementById("search-input");
   const progressBar = document.getElementById("readProgress");
   const bttBtn = document.getElementById("labBttBtn");
+  const staticNav = document.getElementById("static-pages-nav");
   if (!appContainer) return;
 
-  let allPosts = [];
+  let allItems = [], blogPosts = [], staticPages = [];
 
   function escHtml(str) {
     return String(str || "")
@@ -84,6 +85,15 @@
     });
   }
 
+  function renderHeaderStaticNav(activePageSlug) {
+    if (!staticNav) return;
+    staticNav.innerHTML = staticPages.map((pg, idx) => {
+      const slug = pg.slug || makeSlug(pg.title, "page-" + idx);
+      const isActive = activePageSlug === slug ? "active" : "";
+      return `<a href="?page=${encodeURIComponent(slug)}" class="${isActive}">${escHtml(pg.title)}</a>`;
+    }).join("");
+  }
+
   function extractCleanExcerpt(post) {
     if (post.excerpt) return escHtml(post.excerpt);
     let html = (post.content || "")
@@ -105,14 +115,15 @@
 
   function filterByTag(tag) {
     const clean = tag.toLowerCase();
-    const filtered = allPosts.filter((p) => parseTags(p.tags).some((t) => t.toLowerCase() === clean));
+    const filtered = blogPosts.filter((p) => parseTags(p.tags).some((t) => t.toLowerCase() === clean));
     if (searchInput) searchInput.value = "";
     try { history.replaceState(null, "", "?tag=" + encodeURIComponent(tag)); } catch (e) {}
     renderPostList(filtered, tag);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function renderPostList(posts, activeTag) {
+    function renderPostList(posts, activeTag) {
+    renderHeaderStaticNav(null);
     if (heroSection) heroSection.style.display = "block";
     if (progressBar) progressBar.style.width = "0%";
 
@@ -154,12 +165,53 @@
     if (clearBtn) {
       clearBtn.addEventListener("click", () => {
         try { history.replaceState(null, "", "./"); } catch (e) {}
-        renderPostList(allPosts);
+        renderPostList(blogPosts);
       });
     }
   }
 
+  function renderStaticPage(slug) {
+    renderHeaderStaticNav(slug);
+    if (heroSection) heroSection.style.display = "none";
+
+    const page = staticPages.find(
+      (p, idx) => (p.slug || makeSlug(p.title, "page-" + idx)) === slug
+    );
+
+    if (!page) {
+      appContainer.innerHTML = `<div class="post-card-wrap"><p>Halaman tidak ditemukan.</p><p style="margin-top:12px;"><a href="./" class="read-more-pill">← Kembali ke beranda</a></p></div>`;
+      return;
+    }
+
+    document.title = `${page.title} — alfikr_lab`;
+    const cleanContent = (page.content || "").trim();
+    const hasH1 = /<h1[^>]*>/i.test(cleanContent);
+    const titleBlock = hasH1 ? "" : `<h1>${escHtml(page.title)}</h1>`;
+
+    appContainer.innerHTML = `
+      <div class="post-topbar">
+        <a href="./" class="nav-pill-btn">‹ Beranda Lab</a>
+        <button type="button" id="btn-share-link" class="nav-pill-btn">Salin Link</button>
+      </div>
+      <div class="post-card-wrap">
+        <article class="post-content" id="labArticleBody">
+          ${titleBlock}
+          ${cleanContent}
+        </article>
+      </div>
+    `;
+
+    const shareBtn = document.getElementById("btn-share-link");
+    if (shareBtn) {
+      shareBtn.onclick = () => copyWithFeedback(window.location.href, shareBtn, "Salin Link", "Tersalin ✓");
+    }
+
+    enhanceCodeBlocks(appContainer);
+    runEmbeddedScripts(appContainer);
+  }
+
   function renderSinglePost(posts, slug) {
+    renderHeaderStaticNav(null);
     if (heroSection) heroSection.style.display = "none";
 
     const index = posts.findIndex(
@@ -175,7 +227,7 @@
     const prevPost = index > 0 ? posts[index - 1] : null;
     const nextPost = index < posts.length - 1 ? posts[index + 1] : null;
 
-    document.title = `${post.title} — Alfikr Themes`;
+    document.title = `${post.title} — alfikr_lab`;
 
     let cleanContent = (post.content || "").trim()
       .replace(/^<article[^>]*class=["'][^"']*post-content[^"']*["'][^>]*>/i, "")
@@ -262,26 +314,32 @@
       const url = "." + String.fromCharCode(47) + "data" + String.fromCharCode(47) + "posts.json?t=" + Date.now();
       const res = await fetch(url);
       if (!res.ok) throw new Error("Gagal memuat data/posts.json");
-      allPosts = await res.json();
+      allItems = await res.json();
+
+      staticPages = allItems.filter((item) => item.type === "page");
+      blogPosts = allItems.filter((item) => item.type !== "page");
 
       const params = new URLSearchParams(window.location.search);
-      const slug = params.get("post") || params.get("p");
+      const pageSlug = params.get("page");
+      const postSlug = params.get("post") || params.get("p");
       const activeTag = params.get("tag");
 
-      if (slug) {
-        renderSinglePost(allPosts, slug);
+      if (pageSlug) {
+        renderStaticPage(pageSlug);
+      } else if (postSlug) {
+        renderSinglePost(blogPosts, postSlug);
       } else if (activeTag) {
         const clean = activeTag.toLowerCase();
-        const filtered = allPosts.filter((p) => parseTags(p.tags).some((t) => t.toLowerCase() === clean));
+        const filtered = blogPosts.filter((p) => parseTags(p.tags).some((t) => t.toLowerCase() === clean));
         renderPostList(filtered, activeTag);
       } else {
-        renderPostList(allPosts);
+        renderPostList(blogPosts);
       }
 
       if (searchInput) {
         searchInput.addEventListener("input", (e) => {
           const q = e.target.value.toLowerCase().trim();
-          const filtered = allPosts.filter(
+          const filtered = blogPosts.filter(
             (p) => (p.title || "").toLowerCase().includes(q) || (p.content || "").toLowerCase().includes(q) || (p.tags || "").toLowerCase().includes(q)
           );
           renderPostList(filtered);

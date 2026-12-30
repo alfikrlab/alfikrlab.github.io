@@ -17,16 +17,21 @@
       try {
         var mode = localStorage.getItem("lab_theme") || "dark";
         document.documentElement.setAttribute("data-theme", mode);
+        var tc = document.getElementById("lab-theme-color");
+        if (tc) tc.setAttribute("content", mode === "light" ? "#e6ebf2" : "#131519");
         var acc = localStorage.getItem("lab_accent");
-        if (acc) document.documentElement.style.setProperty("--accent", acc);
+        if (acc && /^#[0-9a-fA-F]{6}$/.test(acc)) {
+          document.documentElement.style.setProperty("--accent", acc);
+          document.documentElement.style.setProperty("--accent-soft", acc + "24");
+        }
       } catch (e) {}
     })();
   </script>
 
   <style>
     :root {
-      --accent: #f59e0b;
-      --accent-soft: rgba(245, 158, 11, 0.14);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
       --bg-page: #131519;
       --bg-card: #16181d;
       --bg-inset: #111317;
@@ -81,6 +86,7 @@
     a { color: var(--accent); text-decoration: none; }
     img { max-width: 100%; height: auto; border-radius: 14px; }
     .container { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 14px; }
+
     /* Top Bar */
     .lab-header-wrap { position: sticky; top: 0; z-index: 90; padding: 10px 0; background: var(--bg-page); }
     .lab-header {
@@ -109,7 +115,7 @@
     }
     .pill-mini:hover { color: var(--accent); }
 
-    /* Profile Card (AlfikrWorks Style) */
+    /* Profile Card */
     .profile-wrap { padding: 6px 0 18px; }
     .profile-card {
       background: var(--bg-card); border-radius: 22px; overflow: hidden;
@@ -256,7 +262,8 @@
     }
     .sheet-item:hover { border-color: var(--accent); color: var(--accent); }
     .sheet-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-    /* Theme Popover (AlfikrWorks Style) */
+
+    /* Theme Popover */
     .theme-popover {
       position: fixed; right: 16px; bottom: 82px; z-index: 160;
       width: 260px; background: var(--bg-card);
@@ -275,9 +282,8 @@
     .tp-mode-btn.active { border-color: var(--accent); color: var(--accent); }
     .tp-colors { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 14px; background: var(--bg-inset); }
     .tp-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: transform 0.15s; }
-    .tp-dot.active { border-color: #ffffff; transform: scale(1.12); }
+    .tp-dot.active { border-color: var(--text-primary); transform: scale(1.12); }
 
-      
     @media (max-width: 520px) {
       .post-nav-grid { grid-template-columns: 1fr; }
       .post-nav-card.is-next { text-align: left; }
@@ -338,7 +344,8 @@
     </div>
     <div id="sheetBody"></div>
   </div>
-  <!-- Theme Popover (AlfikrWorks Style) -->
+
+  <!-- Theme Popover -->
   <div class="theme-popover" id="themePopover">
     <span class="tp-lbl">DISPLAY MODE</span>
     <div class="tp-modes">
@@ -388,10 +395,13 @@
     }
     function setLabMode(mode) {
       document.documentElement.setAttribute("data-theme", mode);
+      var tc = document.getElementById("lab-theme-color");
+      if (tc) tc.setAttribute("content", mode === "light" ? "#e6ebf2" : "#131519");
       try { localStorage.setItem("lab_theme", mode); } catch (e) {}
       syncThemePopover();
     }
     function setLabAccent(hex) {
+      if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
       document.documentElement.style.setProperty("--accent", hex);
       document.documentElement.style.setProperty("--accent-soft", hex + "24");
       try { localStorage.setItem("lab_accent", hex); } catch (e) {}
@@ -415,7 +425,6 @@
       }
     });
   </script>
-  <script src="cms-core.js?v=12"></script>
+  <script src="cms-core.js?v=14"></script>
 </body>
 </html>
-

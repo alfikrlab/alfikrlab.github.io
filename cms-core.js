@@ -11,18 +11,73 @@
   if (!appContainer) return;
 
   let allItems = [], blogPosts = [], staticPages = [];
+  let currentSiteName = "Alfikr|Lab";
+  const defaultPageTitle = document.title;
 
   function escHtml(str) {
-    return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function isSafeUrl(url) {
+    const val = String(url || "").trim();
+    if (!val) return false;
+    return /^(https?:\/\/|\/|\.\/)/i.test(val);
   }
 
   function makeSlug(text, fallback) {
     if (!text) return fallback;
-    return text.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-").replace(/-+$/g, "").slice(0, 60) || fallback;
+    return (
+      text
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, "")
+        .trim()
+        .replace(/\s+/g, "-")
+        .slice(0, 60)
+        .replace(/^-+|-+$/g, "") || fallback
+    );
   }
 
   function parseTags(tagStr) {
-    return String(tagStr || "").split(",").map((t) => t.trim()).filter(Boolean);
+    return String(tagStr || "")
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
+  }
+
+  function stripHtml(html) {
+    const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
+    return (doc.body.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  function setAccentVars(hex) {
+    if (!/^#[0-9a-fA-F]{6}$/.test(String(hex || ""))) return;
+    document.documentElement.style.setProperty("--accent", hex);
+    document.documentElement.style.setProperty("--accent-soft", hex + "24");
+  }
+
+  function setActiveNav(activeId) {
+    ["bnav-home", "bnav-tags", "bnav-pages", "bnav-search", "bnav-theme"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("active", id === activeId);
+    });
+  }
+
+  function fallbackCopy(text, done) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      if (document.execCommand("copy")) done();
+    } catch (e) {}
+    document.body.removeChild(ta);
   }
 
   function copyWithFeedback(text, btn, defaultText, okText) {
@@ -31,16 +86,9 @@
       setTimeout(() => { btn.textContent = defaultText; }, 2000);
     };
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(done).catch(() => {});
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
     } else {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); done(); } catch (e) {}
-      document.body.removeChild(ta);
+      fallbackCopy(text, done);
     }
   }
 
@@ -54,7 +102,7 @@
       const codeEl = pre.querySelector("code");
       let lang = "SNIPPET";
       if (codeEl && codeEl.className) {
-        const m = codeEl.className.match(/language-(\w+)/);
+        const m = codeEl.className.match(/language-([a-z0-9_-]+)/i);
         if (m) lang = m[1].toUpperCase();
       }
       const label = document.createElement("span");
@@ -80,16 +128,20 @@
   }
 
   function applySettings(cfg) {
-    if (!cfg) return;
-    if (cfg.accentColor) {
-      document.documentElement.style.setProperty("--accent", cfg.accentColor);
-      try { localStorage.setItem("lab_accent", cfg.accentColor); } catch (e) {}
+    if (!cfg || typeof cfg !== "object") return;
+    if (!localStorage.getItem("lab_accent") && cfg.accentColor) {
+      setAccentVars(cfg.accentColor);
     }
     if (!localStorage.getItem("lab_theme") && cfg.defaultTheme) {
       document.documentElement.setAttribute("data-theme", cfg.defaultTheme);
+      const tc = document.getElementById("lab-theme-color");
+      if (tc) tc.setAttribute("content", cfg.defaultTheme === "light" ? "#e6ebf2" : "#131519");
     }
     const hdrName = document.getElementById("hdr-sitename");
-    if (hdrName && cfg.siteName) hdrName.textContent = cfg.siteName;
+    if (cfg.siteName) {
+      currentSiteName = cfg.siteName;
+      if (hdrName) hdrName.textContent = cfg.siteName;
+    }
     const profAuthor = document.getElementById("prof-author");
     if (profAuthor && cfg.authorName) profAuthor.textContent = cfg.authorName;
     const profRole = document.getElementById("prof-role");
@@ -98,10 +150,15 @@
     if (profBio && cfg.authorBio) profBio.textContent = cfg.authorBio;
     const profVer = document.getElementById("prof-verified");
     if (profVer) profVer.style.display = cfg.verified === false ? "none" : "inline-flex";
+
     const profAv = document.getElementById("prof-avatar");
-    if (profAv && cfg.avatarUrl) profAv.innerHTML = `<img src="${escHtml(cfg.avatarUrl)}" alt="Avatar" />`;
+    if (profAv && isSafeUrl(cfg.avatarUrl)) {
+      profAv.innerHTML = `<img src="${escHtml(cfg.avatarUrl)}" alt="Avatar" />`;
+    }
     const profCov = document.getElementById("prof-cover");
-    if (profCov && cfg.coverUrl) profCov.style.backgroundImage = `url('${escHtml(cfg.coverUrl)}')`;
+    if (profCov && isSafeUrl(cfg.coverUrl)) {
+      profCov.style.backgroundImage = `url("${escHtml(cfg.coverUrl)}")`;
+    }
   }
 
   window.closeLabSheet = function () {
@@ -112,13 +169,15 @@
   window.openLabSheet = function (type) {
     if (!sheetBody || !sheetTitle) return;
     if (type === "pages") {
+      setActiveNav("bnav-pages");
       sheetTitle.textContent = "Halaman & Menu Utama";
       const pageBtns = staticPages.map((pg, idx) => {
         const slug = pg.slug || makeSlug(pg.title, "page-" + idx);
         return `<a href="?page=${encodeURIComponent(slug)}" class="sheet-item">📄 ${escHtml(pg.title)}</a>`;
       }).join("");
-      sheetBody.innerHTML = `<div class="sheet-grid">${pageBtns}<a href="./" class="sheet-item">🏠 Beranda Lab</a><a href="./admin.html" class="sheet-item">⚙️ CMS Admin</a></div>`;
+      sheetBody.innerHTML = `<div class="sheet-grid">${pageBtns}<a href="./" class="sheet-item">🏠 Beranda Lab</a></div>`;
     } else if (type === "tags") {
+      setActiveNav("bnav-tags");
       sheetTitle.textContent = "Jelajahi Topik";
       const tagMap = new Set();
       blogPosts.forEach((p) => parseTags(p.tags).forEach((t) => tagMap.add(t)));
@@ -130,58 +189,71 @@
   };
 
   window.toggleLabSearch = function () {
+    closeLabSheet();
+    setActiveNav("bnav-search");
     if (heroSection) heroSection.style.display = "block";
     if (searchDrawer) {
-      searchDrawer.classList.toggle("open");
-      if (searchDrawer.classList.contains("open") && searchInput) searchInput.focus();
+      const opened = searchDrawer.classList.toggle("open");
+      if (opened && searchInput) searchInput.focus();
+      if (!opened) setActiveNav("bnav-home");
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   window.goLabHome = function () {
     closeLabSheet();
+    setActiveNav("bnav-home");
+    if (searchInput) searchInput.value = "";
     try { history.replaceState(null, "", "./"); } catch (e) {}
     renderPostList(blogPosts);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
   function extractCleanExcerpt(post) {
     if (post.excerpt) return escHtml(post.excerpt);
-    let html = (post.content || "")
+    const cleaned = String(post.content || "")
       .replace(/<style[\s\S]*?<\/style>/gi, "")
       .replace(/<script[\s\S]*?<\/script>/gi, "")
-      .replace(/<h1[^>]*>[\s\S]*?<\/h1>/gi, "")
-      .replace(/<div[^>]*class=["'][^"']*(?:meta|badge|tag|date)[^"']*["'][^>]*>[\s\S]*?<\/div>/gi, "");
-    const pMatch = html.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
-    const tmp = document.createElement("div");
-    tmp.innerHTML = pMatch ? pMatch[1] : html;
-    const rawText = (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
+      .replace(/<h1[^>]*>[\s\S]*?<\/h1>/gi, "");
+    const doc = new DOMParser().parseFromString(cleaned, "text/html");
+    const firstP = doc.body.querySelector("p");
+    const rawText = ((firstP ? firstP.textContent : doc.body.textContent) || "").replace(/\s+/g, " ").trim();
     const snippet = rawText.slice(0, 145) + (rawText.length > 145 ? "..." : "");
     return escHtml(snippet);
   }
 
-
   function renderPostList(posts, activeTag) {
+    document.title = defaultPageTitle;
     if (heroSection) heroSection.style.display = "block";
-    const banner = activeTag ? `<div class="filter-bar"><span>Topik: <strong style="color:var(--accent);">#${escHtml(activeTag)}</strong></span><a href="./" class="pill-mini">Semua</a></div>` : "";
+    const banner = activeTag
+      ? `<div class="filter-bar"><span>Topik: <strong style="color:var(--accent);">#${escHtml(activeTag)}</strong></span><a href="./" class="pill-mini">Semua</a></div>`
+      : "";
     if (!posts.length) {
-      appContainer.innerHTML = banner + `<div class="post-card-wrap"><p style="color:var(--text-muted);">Belum ada catatan.</p></div>`;
+      appContainer.innerHTML = banner + `<div class="post-card-wrap"><p style="color:var(--text-muted);">Belum ada catatan yang cocok.</p></div>`;
       return;
     }
-    appContainer.innerHTML = banner + [...posts].reverse().map((post, idx) => {
-      const slug = post.slug || makeSlug(post.title, "post-" + idx);
+
+    const mapped = posts.map((post) => {
+      const origIdx = blogPosts.indexOf(post);
+      return { post, origIdx: origIdx >= 0 ? origIdx : 0 };
+    }).reverse();
+
+    appContainer.innerHTML = banner + mapped.map(({ post, origIdx }) => {
+      const slug = post.slug || makeSlug(post.title, "post-" + origIdx);
       const tagsHtml = parseTags(post.tags).map((t) => `<a href="?tag=${encodeURIComponent(t)}" class="tag-pill">#${escHtml(t)}</a>`).join("");
       return `<article class="article-card"><div class="card-meta">${tagsHtml}<span>${escHtml(post.date || "")}</span></div><h2 class="card-title"><a href="?post=${encodeURIComponent(slug)}">${escHtml(post.title)}</a></h2><p class="card-excerpt">${extractCleanExcerpt(post)}</p><a href="?post=${encodeURIComponent(slug)}" class="read-more-pill">Baca catatan ›</a></article>`;
     }).join("");
   }
 
   function renderStaticPage(slug) {
+    setActiveNav("bnav-pages");
     if (heroSection) heroSection.style.display = "none";
     const page = staticPages.find((p, idx) => (p.slug || makeSlug(p.title, "page-" + idx)) === slug);
     if (!page) {
       appContainer.innerHTML = `<div class="post-card-wrap"><p>Halaman tidak ditemukan.</p><p style="margin-top:12px;"><a href="./" class="read-more-pill">← Beranda</a></p></div>`;
       return;
     }
-    document.title = `${page.title} — alfikr_lab`;
+    document.title = `${page.title} — ${currentSiteName}`;
     const hasH1 = /<h1[^>]*>/i.test(page.content || "");
     appContainer.innerHTML = `<div class="post-topbar"><a href="./" class="nav-pill-btn">‹ Beranda Lab</a><button type="button" id="btn-share-link" class="nav-pill-btn">Salin Link</button></div><div class="post-card-wrap"><article class="post-content" id="labArticleBody">${hasH1 ? "" : `<h1>${escHtml(page.title)}</h1>`}${page.content || ""}</article></div>`;
     const shareBtn = document.getElementById("btn-share-link");
@@ -191,6 +263,7 @@
   }
 
   function renderSinglePost(posts, slug) {
+    setActiveNav("bnav-home");
     if (heroSection) heroSection.style.display = "none";
     const index = posts.findIndex((p, idx) => (p.slug || makeSlug(p.title, "post-" + idx)) === slug);
     if (index === -1) {
@@ -200,7 +273,7 @@
     const post = posts[index];
     const prevPost = index > 0 ? posts[index - 1] : null;
     const nextPost = index < posts.length - 1 ? posts[index + 1] : null;
-    document.title = `${post.title} — alfikr_lab`;
+    document.title = `${post.title} — ${currentSiteName}`;
     const hasH1 = /<h1[^>]*>/i.test(post.content || "");
     const tagsHtml = parseTags(post.tags).map((t) => `<a href="./?tag=${encodeURIComponent(t)}" class="tag-pill">#${escHtml(t)}</a>`).join("");
     const prevHtml = prevPost ? `<a class="post-nav-card" href="?post=${encodeURIComponent(prevPost.slug || makeSlug(prevPost.title, "post-" + (index - 1)))}"><span class="post-nav-dir">‹ Sebelumnya</span><span>${escHtml(prevPost.title)}</span></a>` : `<div></div>`;
@@ -218,21 +291,44 @@
         fetch("./data/posts.json?t=" + Date.now()),
         fetch("./data/settings.json?t=" + Date.now()).catch(() => null)
       ]);
+      if (!postsRes.ok) throw new Error("Gagal memuat data catatan (" + postsRes.status + ")");
       if (setRes && setRes.ok) applySettings(await setRes.json());
-      allItems = await postsRes.json();
+      const parsed = await postsRes.json();
+      allItems = Array.isArray(parsed) ? parsed : [];
       staticPages = allItems.filter((i) => i.type === "page");
       blogPosts = allItems.filter((i) => i.type !== "page");
 
       const params = new URLSearchParams(window.location.search);
       if (params.get("page")) renderStaticPage(params.get("page"));
       else if (params.get("post")) renderSinglePost(blogPosts, params.get("post"));
-      else if (params.get("tag")) renderPostList(blogPosts.filter((p) => parseTags(p.tags).some((t) => t.toLowerCase() === params.get("tag").toLowerCase())), params.get("tag"));
-      else renderPostList(blogPosts);
+      else if (params.get("tag")) {
+        setActiveNav("bnav-tags");
+        const tag = params.get("tag");
+        renderPostList(
+          blogPosts.filter((p) => parseTags(p.tags).some((t) => t.toLowerCase() === tag.toLowerCase())),
+          tag
+        );
+      } else {
+        setActiveNav("bnav-home");
+        renderPostList(blogPosts);
+      }
 
       if (searchInput) {
         searchInput.addEventListener("input", (e) => {
           const q = e.target.value.toLowerCase().trim();
-          renderPostList(blogPosts.filter((p) => (p.title || "").toLowerCase().includes(q) || (p.content || "").toLowerCase().includes(q)));
+          if (!q) {
+            renderPostList(blogPosts);
+            return;
+          }
+          renderPostList(
+            blogPosts.filter((p) => {
+              const title = (p.title || "").toLowerCase();
+              const tags = (p.tags || "").toLowerCase();
+              const excerpt = (p.excerpt || "").toLowerCase();
+              const text = stripHtml(p.content).toLowerCase();
+              return title.includes(q) || tags.includes(q) || excerpt.includes(q) || text.includes(q);
+            })
+          );
         });
       }
     } catch (err) {

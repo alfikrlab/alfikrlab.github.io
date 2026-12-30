@@ -7,7 +7,6 @@
   <title>Dashboard — AlfikrCMS v1.0</title>
   <link rel="icon" type="image/png" href="favicon.png" />
 
-
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet" />
@@ -112,10 +111,13 @@
       box-shadow: inset 2px 2px 5px var(--shadow-inset-dark), inset -2px -2px 5px var(--shadow-inset-light);
     }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 0.8rem; color: var(--text-muted); cursor: pointer; }
+    .check-row input[type="checkbox"] { width: auto; box-shadow: none; accent-color: var(--accent); }
     .slug-hint { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); margin-top: 5px; }
     .slug-hint span { color: var(--accent); }
     .editor-toolbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; margin-bottom: 8px; border-radius: 12px; background: var(--bg-inset); border: 1px solid var(--border-subtle); }
     .tb-btn { padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-secondary); font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; cursor: pointer; }
+    .tb-btn.active { border-color: var(--accent); color: var(--accent); }
     textarea { font-family: var(--font-mono); min-height: 220px; line-height: 1.6; resize: vertical; font-size: 0.86rem; }
     textarea.is-expanded { min-height: 400px; }
     .editor-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 7px; font-size: 0.74rem; color: var(--text-dim); }
@@ -135,7 +137,7 @@
     .theme-btn { width: 34px; height: 34px; padding: 0; border-radius: 10px; }
     .theme-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
 
-    .preview-box { display: none; margin-top: 16px; padding: 20px; border-radius: 16px; background: var(--bg-inset); border: 1px solid var(--border-strong); font-family: var(--font-body); line-height: 1.82; }
+    .preview-box { display: none; margin-top: 16px; padding: 20px; border-radius: 16px; background: var(--bg-inset); border: 1px solid var(--border-strong); font-family: var(--font-body); line-height: 1.82; overflow-wrap: anywhere; }
     .preview-box.open { display: block; }
     .status { margin-top: 12px; font-size: 0.84rem; font-weight: 500; min-height: 1.2em; }
 
@@ -174,6 +176,10 @@
       <input type="text" id="gh-repo" value="alfikrlab.github.io" />
       <label>Personal Access Token</label>
       <input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxx" />
+      <label class="check-row">
+        <input type="checkbox" id="remember-token" />
+        <span>Ingat token permanen (hanya di perangkat pribadi)</span>
+      </label>
       <div class="row">
         <button type="button" class="btn btn-primary" style="width:100%;" onclick="attemptLogin()">Masuk ke Dashboard</button>
       </div>
@@ -287,7 +293,7 @@
         <div class="grid-2">
           <div>
             <label>Nama Header Lab</label>
-            <input type="text" id="set-sitename" placeholder="alfikr_lab" />
+            <input type="text" id="set-sitename" placeholder="Alfikr|Lab" />
           </div>
           <div>
             <label>Nama Penulis (Profil)</label>
@@ -333,8 +339,8 @@
           <div>
             <label>Warna Aksen Utama Tema</label>
             <select id="set-accent">
-              <option value="#f59e0b">Emas / Amber (AlfikrWorks Edition)</option>
               <option value="#38bdf8">Biru Langit (Sky Cyan)</option>
+              <option value="#f59e0b">Emas / Amber (AlfikrWorks Edition)</option>
               <option value="#10b981">Zamrud (Emerald Green)</option>
               <option value="#a855f7">Ungu (Royal Violet)</option>
               <option value="#f43f5e">Merah Mawar (Rose)</option>
@@ -360,6 +366,7 @@
   <script>
     const API = "https://api.github.com/repos";
     let postsData = [], fileSha = "", siteSettings = {}, settingsSha = "", activeTab = "post";
+    let authTokenMem = "";
 
     (function () {
       var btn = document.getElementById("admThemeBtn");
@@ -384,19 +391,70 @@
     })();
 
     function escHtml(str) {
-      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(String(b64 || "").replace(/\s/g, ""));
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    function isSafeUrl(url) {
+      const val = String(url || "").trim();
+      if (!val) return true;
+      return /^(https?:\/\/|\/|\.\/)/i.test(val);
     }
 
     function makeSlug(text, fallback) {
       if (!text) return fallback || "";
-      return text.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-").replace(/-+$/g, "").slice(0, 60) || (fallback || "");
+      return (
+        text
+          .toLowerCase()
+          .replace(/[^a-z0-9\s-]/g, "")
+          .trim()
+          .replace(/\s+/g, "-")
+          .slice(0, 60)
+          .replace(/^-+|-+$/g, "") || (fallback || "")
+      );
+    }
+
+    function makeUniqueSlug(baseSlug, type, excludeIndex) {
+      let candidate = baseSlug;
+      let counter = 2;
+      const isTaken = (s) => postsData.some((item, idx) => idx !== excludeIndex && (item.type || "post") === type && (item.slug || makeSlug(item.title, "")) === s);
+      while (isTaken(candidate)) {
+        candidate = `${baseSlug.slice(0, 54)}-${counter++}`;
+      }
+      return candidate;
+    }
+
+    function getAuthCreds() {
+      return {
+        owner: localStorage.getItem("cms_owner") || "",
+        repo: localStorage.getItem("cms_repo") || "",
+        token: authTokenMem || sessionStorage.getItem("cms_token") || localStorage.getItem("cms_token") || ""
+      };
     }
 
     function initAuth() {
       document.getElementById("gh-owner").value = localStorage.getItem("cms_owner") || "alfikrlab";
       document.getElementById("gh-repo").value = localStorage.getItem("cms_repo") || "alfikrlab.github.io";
-      const t = localStorage.getItem("cms_token") || "";
+      const t = sessionStorage.getItem("cms_token") || localStorage.getItem("cms_token") || "";
       document.getElementById("gh-token").value = t;
+      document.getElementById("remember-token").checked = Boolean(localStorage.getItem("cms_token"));
       if (t) attemptLogin(true);
     }
 
@@ -404,20 +462,37 @@
       const owner = document.getElementById("gh-owner").value.trim();
       const repo = document.getElementById("gh-repo").value.trim();
       const token = document.getElementById("gh-token").value.trim();
+      const remember = document.getElementById("remember-token").checked;
       const st = document.getElementById("login-status");
-      if (!token) { st.style.color = "var(--danger)"; st.textContent = "Token wajib diisi!"; return; }
-      st.style.color = "var(--accent)"; st.textContent = "Memverifikasi...";
+      if (!owner || !repo || !token) {
+        st.style.color = "var(--danger)";
+        st.textContent = "Username, Repo, dan Token wajib diisi!";
+        return;
+      }
+      st.style.color = "var(--accent)";
+      st.textContent = "Memverifikasi...";
       try {
-        const res = await fetch(`${API}/${owner}/${repo}/contents/data/posts.json?t=${Date.now()}`, {
+        const res = await fetch(`${API}/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/data/posts.json?t=${Date.now()}`, {
           headers: { Authorization: `token ${token}`, Accept: "application/vnd.github.v3+json" }
         });
-        if (!res.ok) throw new Error(res.status === 401 ? "Token tidak valid." : "Error " + res.status);
+        if (!res.ok) {
+          throw new Error(
+            res.status === 401 ? "Token tidak valid atau kedaluwarsa." :
+            res.status === 404 ? "Repositori atau file data/posts.json tidak ditemukan (404)." :
+            "Error " + res.status
+          );
+        }
         const data = await res.json();
         fileSha = data.sha;
-        postsData = JSON.parse(decodeURIComponent(escape(atob(data.content.replace(/\n/g, "")))));
+        const parsed = JSON.parse(base64ToUtf8(data.content));
+        postsData = Array.isArray(parsed) ? parsed : [];
+        authTokenMem = token;
         localStorage.setItem("cms_owner", owner);
         localStorage.setItem("cms_repo", repo);
-        localStorage.setItem("cms_token", token);
+        sessionStorage.setItem("cms_token", token);
+        if (remember) localStorage.setItem("cms_token", token);
+        else localStorage.removeItem("cms_token");
+
         document.getElementById("login-screen").style.display = "none";
         document.getElementById("dashboard-screen").style.display = "block";
         document.getElementById("stat-repo").textContent = `${owner}/${repo.split(".")[0]}`;
@@ -425,13 +500,27 @@
         renderAdminList();
         loadSiteSettings();
       } catch (e) {
-        if (auto) localStorage.removeItem("cms_token");
-        st.style.color = "var(--danger)"; st.textContent = e.message;
+        if (auto) {
+          sessionStorage.removeItem("cms_token");
+          localStorage.removeItem("cms_token");
+        }
+        st.style.color = "var(--danger)";
+        st.textContent = e.message;
       }
     }
 
-    function logout() { localStorage.removeItem("cms_token"); location.reload(); }
+    function logout() {
+      authTokenMem = "";
+      sessionStorage.removeItem("cms_token");
+      localStorage.removeItem("cms_token");
+      location.reload();
+    }
+
     function switchAdminTab(mode) {
+      const currentEditIdx = parseInt(document.getElementById("edit-index").value, 10);
+      if (currentEditIdx >= 0 && mode !== "settings" && (postsData[currentEditIdx].type || "post") !== mode) {
+        resetForm(false);
+      }
       activeTab = mode;
       const isPost = mode === "post";
       const isPage = mode === "page";
@@ -462,11 +551,11 @@
     }
 
     function updateStats() {
-      const onlyPosts = postsData.filter(p => p.type !== "page");
+      const onlyPosts = postsData.filter((p) => p.type !== "page");
       document.getElementById("stat-posts").textContent = onlyPosts.length;
       const tagSet = new Set();
-      onlyPosts.forEach(p => {
-        (p.tags || "").split(",").forEach(t => {
+      onlyPosts.forEach((p) => {
+        (p.tags || "").split(",").forEach((t) => {
           const clean = t.trim().toLowerCase();
           if (clean) tagSet.add(clean);
         });
@@ -492,8 +581,8 @@
       list.innerHTML = items.map(({ p, i }) => {
         const prefix = p.type === "page" ? "page" : "post";
         const slug = p.slug || makeSlug(p.title, prefix + "-" + i);
-        const tagBadges = (p.tags || "").split(",").map(t => t.trim()).filter(Boolean)
-          .map(t => `<span class="tag-pill">#${escHtml(t)}</span>`).join("");
+        const tagBadges = (p.tags || "").split(",").map((t) => t.trim()).filter(Boolean)
+          .map((t) => `<span class="tag-pill">#${escHtml(t)}</span>`).join("");
         return `
           <div class="post-item">
             <div class="post-item-info">
@@ -537,9 +626,13 @@
       document.getElementById("post-excerpt").value = "";
       document.getElementById("post-content").value = "";
       document.getElementById("preview-box").classList.remove("open");
-      if (clearDraft) { try { localStorage.removeItem("cms_draft"); } catch (e) {} document.getElementById("draft-status").textContent = ""; }
+      if (clearDraft) {
+        try { localStorage.removeItem("cms_draft"); } catch (e) {}
+        document.getElementById("draft-status").textContent = "";
+      }
       updateEditorMetrics();
     }
+
     function togglePreview() {
       const b = document.getElementById("preview-box");
       const open = !b.classList.contains("open");
@@ -563,12 +656,20 @@
 
     function insertCodeBlock() {
       const lang = prompt("Bahasa kode (bash, html, css, js, python):", "bash");
-      if (lang !== null) wrapTag(`<pre><code class="language-${(lang || "text").trim().toLowerCase()}">\n`, "\n</code></pre>\n", "# tulis kode di sini");
+      if (lang === null) return;
+      const cleanLang = (lang || "text").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "") || "text";
+      wrapTag(`<pre><code class="language-${cleanLang}">\n`, "\n</code></pre>\n", "# tulis kode di sini");
     }
 
     function insertLink() {
-      const url = prompt("Masukkan URL tautan:", "https://");
-      if (url) wrapTag(`<a href="${url}" target="_blank" rel="noopener">`, "</a>", "tautan");
+      const url = prompt("Masukkan URL tautan (https://... atau /...):", "https://");
+      if (!url) return;
+      const clean = url.trim();
+      if (!/^(https?:\/\/|\/|\.\/|#)/i.test(clean)) {
+        alert("URL tidak valid. Gunakan awalan http://, https://, /, ./, atau #.");
+        return;
+      }
+      wrapTag(`<a href="${escHtml(clean)}" target="_blank" rel="noopener noreferrer">`, "</a>", "tautan");
     }
 
     function toggleExpand() {
@@ -583,7 +684,7 @@
       const type = document.getElementById("post-type").value;
       const title = document.getElementById("post-title").value.trim();
       const slug = makeSlug(title, "...");
-      document.getElementById("slug-hint").innerHTML = `URL: <span>?${type}=${escHtml(slug)}</span>`;
+      document.getElementById("slug-hint").innerHTML = `URL: <span>?${escHtml(type)}=${escHtml(slug)}</span>`;
       const raw = document.getElementById("post-content").value.replace(/<[^>]*>?/gm, " ").trim();
       const words = raw ? raw.split(/\s+/).length : 0;
       document.getElementById("word-stats").textContent = `${words} kata • ~${Math.max(1, Math.ceil(words / 200))} mnt baca`;
@@ -593,7 +694,13 @@
       updateEditorMetrics();
       if (document.getElementById("edit-index").value === "-1") {
         try {
-          const draft = { type: document.getElementById("post-type").value, title: document.getElementById("post-title").value, tags: document.getElementById("post-tags").value, excerpt: document.getElementById("post-excerpt").value, content: document.getElementById("post-content").value };
+          const draft = {
+            type: document.getElementById("post-type").value,
+            title: document.getElementById("post-title").value,
+            tags: document.getElementById("post-tags").value,
+            excerpt: document.getElementById("post-excerpt").value,
+            content: document.getElementById("post-content").value
+          };
           if (draft.title || draft.content) {
             localStorage.setItem("cms_draft", JSON.stringify(draft));
             document.getElementById("draft-status").textContent = "Draf tersimpan lokal";
@@ -609,7 +716,7 @@
       try {
         const d = JSON.parse(localStorage.getItem("cms_draft") || "null");
         if (d && (d.title || d.content)) {
-          switchAdminTab(d.type || "post");
+          switchAdminTab(d.type === "page" ? "page" : "post");
           document.getElementById("post-title").value = d.title || "";
           document.getElementById("post-tags").value = d.tags || "";
           document.getElementById("post-excerpt").value = d.excerpt || "";
@@ -620,7 +727,9 @@
       updateEditorMetrics();
     }
 
-    ["post-title", "post-tags", "post-excerpt", "post-content"].forEach(id => document.getElementById(id).addEventListener("input", onEditorInput));
+    ["post-title", "post-tags", "post-excerpt", "post-content"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", onEditorInput);
+    });
 
     async function publishPost() {
       const type = document.getElementById("post-type").value;
@@ -631,14 +740,16 @@
       const idx = parseInt(document.getElementById("edit-index").value, 10);
       if (!title || !content) return alert("Isi judul dan konten!");
 
-      const slug = makeSlug(title, (type === "page" ? "page-" : "post-") + Date.now());
+      const rawSlug = makeSlug(title, (type === "page" ? "page-" : "post-") + Date.now());
+      const slug = makeUniqueSlug(rawSlug, type, idx);
       const now = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
       const backup = [...postsData];
       if (idx >= 0) postsData[idx] = { ...postsData[idx], type, title, slug, tags, excerpt, content };
       else postsData.push({ type, title, slug, date: now, tags, excerpt, content });
 
       const ok = await syncToGitHub(idx >= 0 ? "Edit: " + title : "Tambah: " + title);
-      if (ok) resetForm(true); else postsData = backup;
+      if (ok) resetForm(true);
+      else postsData = backup;
     }
 
     async function deletePost(i) {
@@ -648,66 +759,106 @@
     }
 
     async function syncToGitHub(commitMsg) {
-      const owner = localStorage.getItem("cms_owner"), repo = localStorage.getItem("cms_repo"), token = localStorage.getItem("cms_token");
+      const { owner, repo, token } = getAuthCreds();
       const st = document.getElementById("pub-status");
-      st.style.color = "var(--accent)"; st.textContent = "Menyimpan ke GitHub...";
+      st.style.color = "var(--accent)";
+      st.textContent = "Menyimpan ke GitHub...";
       try {
-        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(postsData, null, 2))));
-        const res = await fetch(`${API}/${owner}/${repo}/contents/data/posts.json`, {
+        const encoded = utf8ToBase64(JSON.stringify(postsData, null, 2));
+        const res = await fetch(`${API}/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/data/posts.json`, {
           method: "PUT",
           headers: { Authorization: `token ${token}`, Accept: "application/vnd.github.v3+json", "Content-Type": "application/json" },
           body: JSON.stringify({ message: commitMsg, content: encoded, sha: fileSha })
         });
-        if (res.ok) {
-          fileSha = (await res.json()).content.sha;
-          st.style.color = "var(--success)"; st.textContent = "Berhasil disimpan ke GitHub!";
+        const body = await res.json().catch(() => ({}));
+        if (res.ok && body.content) {
+          fileSha = body.content.sha;
+          st.style.color = "var(--success)";
+          st.textContent = "Berhasil disimpan ke GitHub!";
           renderAdminList();
           return true;
         }
-        st.style.color = "var(--danger)"; st.textContent = "Gagal: Error " + res.status;
+        st.style.color = "var(--danger)";
+        st.textContent = res.status === 409
+          ? "Konflik versi (409): File diubah di tempat lain. Muat ulang halaman sebelum menyimpan."
+          : `Gagal (${res.status}): ${body.message || "Error tidak diketahui"}`;
         return false;
-      } catch (e) { st.style.color = "var(--danger)"; st.textContent = "Error: " + e.message; return false; }
+      } catch (e) {
+        st.style.color = "var(--danger)";
+        st.textContent = "Error: " + e.message;
+        return false;
+      }
     }
 
     function downloadBackup() {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(postsData, null, 2)], { type: "application/json" }));
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(postsData, null, 2)], { type: "application/json" }));
+      a.href = url;
       a.download = `alfikr-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     async function uploadImageAsset(input, kind, targetInputId) {
       const file = input.files && input.files[0];
       if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        alert("File harus berupa gambar!");
+        input.value = "";
+        return;
+      }
       const st = document.getElementById("set-status");
-      st.style.color = "var(--accent)"; st.textContent = `Mengompres & mengunggah ${kind}...`;
+      st.style.color = "var(--accent)";
+      st.textContent = `Mengompres & mengunggah ${kind}...`;
+
       const reader = new FileReader();
+      reader.onerror = () => {
+        st.style.color = "var(--danger)";
+        st.textContent = "Gagal membaca file gambar.";
+        input.value = "";
+      };
       reader.onload = function (ev) {
         const img = new Image();
+        img.onerror = () => {
+          st.style.color = "var(--danger)";
+          st.textContent = "File gambar rusak atau format tidak didukung browser.";
+          input.value = "";
+        };
         img.onload = async function () {
           const maxW = kind === "avatar" ? 320 : 960;
           const scale = Math.min(1, maxW / img.width);
           const canvas = document.createElement("canvas");
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#16181d";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           const base64Data = canvas.toDataURL("image/jpeg", 0.82).split(",")[1];
 
-          const owner = localStorage.getItem("cms_owner"), repo = localStorage.getItem("cms_repo"), token = localStorage.getItem("cms_token");
+          const { owner, repo, token } = getAuthCreds();
           const path = `assets/${kind}-${Date.now()}.jpg`;
           try {
-            const res = await fetch(`${API}/${owner}/${repo}/contents/${path}`, {
+            const res = await fetch(`${API}/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}`, {
               method: "PUT",
               headers: { Authorization: `token ${token}`, Accept: "application/vnd.github.v3+json", "Content-Type": "application/json" },
               body: JSON.stringify({ message: `Upload ${kind} profil`, content: base64Data })
             });
             if (res.ok) {
               document.getElementById(targetInputId).value = `./${path}`;
-              st.style.color = "var(--success)"; st.textContent = `Foto ${kind} berhasil diunggah! Klik Simpan Pengaturan Tema.`;
+              st.style.color = "var(--success)";
+              st.textContent = `Foto ${kind} berhasil diunggah! Klik Simpan Pengaturan Tema.`;
             } else {
-              st.style.color = "var(--danger)"; st.textContent = "Gagal upload gambar (" + res.status + ")";
+              const errBody = await res.json().catch(() => ({}));
+              st.style.color = "var(--danger)";
+              st.textContent = `Gagal upload gambar (${res.status}): ${errBody.message || ""}`;
             }
-          } catch (e) { st.style.color = "var(--danger)"; st.textContent = "Error upload: " + e.message; }
+          } catch (e) {
+            st.style.color = "var(--danger)";
+            st.textContent = "Error upload: " + e.message;
+          } finally {
+            input.value = "";
+          }
         };
         img.src = ev.target.result;
       };
@@ -715,70 +866,85 @@
     }
 
     async function loadSiteSettings() {
-      const owner = localStorage.getItem("cms_owner"), repo = localStorage.getItem("cms_repo"), token = localStorage.getItem("cms_token");
+      const { owner, repo, token } = getAuthCreds();
       try {
-        const res = await fetch(`${API}/${owner}/${repo}/contents/data/settings.json?t=${Date.now()}`, {
+        const res = await fetch(`${API}/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/data/settings.json?t=${Date.now()}`, {
           headers: { Authorization: `token ${token}`, Accept: "application/vnd.github.v3+json" }
         });
         if (!res.ok) return;
         const data = await res.json();
         settingsSha = data.sha;
-        siteSettings = JSON.parse(decodeURIComponent(escape(atob(data.content.replace(/\n/g, "")))));
-        document.getElementById("set-sitename").value = siteSettings.siteName || "alfikr_lab";
+        siteSettings = JSON.parse(base64ToUtf8(data.content));
+        document.getElementById("set-sitename").value = siteSettings.siteName || "Alfikr|Lab";
         document.getElementById("set-author").value = siteSettings.authorName || "Alfikr";
         document.getElementById("set-role").value = siteSettings.authorRole || "// sandbox & snippets";
         document.getElementById("set-verified").value = siteSettings.verified === false ? "false" : "true";
         document.getElementById("set-bio").value = siteSettings.authorBio || "";
         document.getElementById("set-avatar").value = siteSettings.avatarUrl || "";
         document.getElementById("set-cover").value = siteSettings.coverUrl || "";
-        document.getElementById("set-accent").value = siteSettings.accentColor || "#f59e0b";
+        document.getElementById("set-accent").value = siteSettings.accentColor || "#38bdf8";
         document.getElementById("set-theme").value = siteSettings.defaultTheme || "dark";
       } catch (e) {}
     }
 
     function resetSiteSettings() {
       if (!confirm("Kembalikan pengaturan tema & profil ke default?")) return;
-      document.getElementById("set-sitename").value = "alfikr_lab";
+      document.getElementById("set-sitename").value = "Alfikr|Lab";
       document.getElementById("set-author").value = "Alfikr";
       document.getElementById("set-role").value = "// sandbox & snippets";
       document.getElementById("set-verified").value = "true";
       document.getElementById("set-bio").value = "Catatan eksperimen web, kode ringan, dan pemikiran teknis.";
       document.getElementById("set-avatar").value = "";
       document.getElementById("set-cover").value = "";
-      document.getElementById("set-accent").value = "#f59e0b";
+      document.getElementById("set-accent").value = "#38bdf8";
       document.getElementById("set-theme").value = "dark";
       saveSiteSettings();
     }
 
     async function saveSiteSettings() {
-      const owner = localStorage.getItem("cms_owner"), repo = localStorage.getItem("cms_repo"), token = localStorage.getItem("cms_token");
+      const avatarUrl = document.getElementById("set-avatar").value.trim();
+      const coverUrl = document.getElementById("set-cover").value.trim();
+      if (!isSafeUrl(avatarUrl) || !isSafeUrl(coverUrl)) {
+        return alert("URL Avatar atau Cover harus diawali https://, http://, /, atau ./");
+      }
+
+      const { owner, repo, token } = getAuthCreds();
       const st = document.getElementById("set-status");
-      st.style.color = "var(--accent)"; st.textContent = "Menyimpan pengaturan tema...";
+      st.style.color = "var(--accent)";
+      st.textContent = "Menyimpan pengaturan tema...";
       siteSettings = {
-        siteName: document.getElementById("set-sitename").value.trim() || "alfikr_lab",
+        siteName: document.getElementById("set-sitename").value.trim() || "Alfikr|Lab",
         authorName: document.getElementById("set-author").value.trim() || "Alfikr",
         authorRole: document.getElementById("set-role").value.trim() || "// sandbox & snippets",
         authorBio: document.getElementById("set-bio").value.trim(),
         verified: document.getElementById("set-verified").value === "true",
-        avatarUrl: document.getElementById("set-avatar").value.trim(),
-        coverUrl: document.getElementById("set-cover").value.trim(),
+        avatarUrl,
+        coverUrl,
         accentColor: document.getElementById("set-accent").value,
         defaultTheme: document.getElementById("set-theme").value
       };
       try {
-        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(siteSettings, null, 2))));
+        const encoded = utf8ToBase64(JSON.stringify(siteSettings, null, 2));
         const body = { message: "Update pengaturan tema & profil", content: encoded };
         if (settingsSha) body.sha = settingsSha;
-        const res = await fetch(`${API}/${owner}/${repo}/contents/data/settings.json`, {
+        const res = await fetch(`${API}/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/data/settings.json`, {
           method: "PUT",
           headers: { Authorization: `token ${token}`, Accept: "application/vnd.github.v3+json", "Content-Type": "application/json" },
           body: JSON.stringify(body)
         });
-        if (res.ok) {
-          settingsSha = (await res.json()).content.sha;
-          st.style.color = "var(--success)"; st.textContent = "Pengaturan tema & profil berhasil disimpan!";
-        } else { st.style.color = "var(--danger)"; st.textContent = "Gagal menyimpan (Error " + res.status + ")"; }
-      } catch (e) { st.style.color = "var(--danger)"; st.textContent = "Error: " + e.message; }
+        const resBody = await res.json().catch(() => ({}));
+        if (res.ok && resBody.content) {
+          settingsSha = resBody.content.sha;
+          st.style.color = "var(--success)";
+          st.textContent = "Pengaturan tema & profil berhasil disimpan!";
+        } else {
+          st.style.color = "var(--danger)";
+          st.textContent = `Gagal menyimpan (${res.status}): ${resBody.message || ""}`;
+        }
+      } catch (e) {
+        st.style.color = "var(--danger)";
+        st.textContent = "Error: " + e.message;
+      }
     }
 
     initAuth();

@@ -17,7 +17,11 @@ def make_slug(text, fallback):
     return s or fallback
 
 def generate_seo_files():
-    items = json.load(open(DATA_FILE, encoding="utf-8")) if os.path.exists(DATA_FILE) else []
+    items = []
+    if os.path.exists(DATA_FILE):
+        with open(DATA_FILE, encoding="utf-8") as f:
+            items = json.load(f)
+
     today = datetime.now().strftime("%Y-%m-%d")
 
     urls = [
@@ -36,14 +40,16 @@ def generate_seo_files():
 
     sitemap_xml = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://sitemaps.org">\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "\n".join(urls)
         + "\n</urlset>\n"
     )
-    open(SITEMAP_FILE, "w", encoding="utf-8").write(sitemap_xml)
+    with open(SITEMAP_FILE, "w", encoding="utf-8") as f:
+        f.write(sitemap_xml)
 
     robots_txt = f"User-agent: *\nAllow: /\nDisallow: /admin.html\n\nSitemap: {SITE_URL}/sitemap.xml\n"
-    open(ROBOTS_FILE, "w", encoding="utf-8").write(robots_txt)
+    with open(ROBOTS_FILE, "w", encoding="utf-8") as f:
+        f.write(robots_txt)
 
     print(f"SUKSES: {SITEMAP_FILE} ({len(urls)} URL) & {ROBOTS_FILE} berhasil dibuat!")
 

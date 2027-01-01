@@ -1,4 +1,4 @@
-# alfikr_lab
+# alfikr|lab
 
 Ruang eksperimen kode HTML, CSS, JavaScript, dan catatan ngoprek template web langsung dari Android menggunakan **Termux** dan **Acode**.
 

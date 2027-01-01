@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Alfikr|Lab</title>
+    <link>https://lab.alfikr.my.id/</link>
+    <description>Catatan eksperimen web, kode ringan, dan pemikiran teknis.</description>
+    <language>id</language>
+    <lastBuildDate>Tue, 29 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://lab.alfikr.my.id/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Membangun Web App Google Search Operators(Dork) Query Builder Tanpa AI (100% Lokal di Android)</title>
+      <link>https://lab.alfikr.my.id/?post=membangun-web-app-google-search-operatorsdork-query-builder</link>
+      <guid isPermaLink="true">https://lab.alfikr.my.id/?post=membangun-web-app-google-search-operatorsdork-query-builder</guid>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Eksperimen merakit query pencarian terstruktur secara rule-based dan offline-first di Termux/Acode tanpa bergantung pada kuota API AI.</description>
+    </item>
+    <item>
+      <title>Kode HTML &amp; JavaScript Menyembunyikan Email di Halaman Kontak (Anti Bot Spam)</title>
+      <link>https://lab.alfikr.my.id/?post=kode-html-javascript-menyembunyikan-email-di-halaman-kontak</link>
+      <guid isPermaLink="true">https://lab.alfikr.my.id/?post=kode-html-javascript-menyembunyikan-email-di-halaman-kontak</guid>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Komponen kartu kontak Dark Neumorphism yang merakit alamat email melalui JavaScript saat diketuk agar terhindar dari bot scraper.</description>
+    </item>
+    <item>
+      <title>Eksperimen Desain Dark Neumorphism dengan CSS Murni</title>
+      <link>https://lab.alfikr.my.id/?post=eksperimen-desain-dark-neumorphism-dengan-css-murni</link>
+      <guid isPermaLink="true">https://lab.alfikr.my.id/?post=eksperimen-desain-dark-neumorphism-dengan-css-murni</guid>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Merakit gaya antarmuka Dark Neumorphism dengan CSS murni mengandalkan dua arah bayangan halus serta efek inset interaktif.</description>
+    </item>
+    <item>
+      <title>Setup Workspace Ngoding Web di Android Pakai Termux &amp; Acode</title>
+      <link>https://lab.alfikr.my.id/?post=setup-workspace-ngoding-web-di-android-pakai-termux-acode</link>
+      <guid isPermaLink="true">https://lab.alfikr.my.id/?post=setup-workspace-ngoding-web-di-android-pakai-termux-acode</guid>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Mengombinasikan editor Acode dan terminal Termux di Android untuk merakit serta menguji web statis secara lokal sebelum push ke GitHub.</description>
+    </item>
+  </channel>
+</rss>

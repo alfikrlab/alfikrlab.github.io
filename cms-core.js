@@ -299,8 +299,11 @@
       blogPosts = allItems.filter((i) => i.type !== "page");
 
       const params = new URLSearchParams(window.location.search);
-      if (params.get("page")) renderStaticPage(params.get("page"));
-      else if (params.get("post")) renderSinglePost(blogPosts, params.get("post"));
+      const pathMatch = window.location.pathname.match(/^\/(post|page)\/([^/]+)\/?$/);
+      const routePage = params.get("page") || (pathMatch && pathMatch[1] === "page" ? decodeURIComponent(pathMatch[2]) : "");
+      const routePost = params.get("post") || (pathMatch && pathMatch[1] === "post" ? decodeURIComponent(pathMatch[2]) : "");
+      if (routePage) renderStaticPage(routePage);
+      else if (routePost) renderSinglePost(blogPosts, routePost);
       else if (params.get("tag")) {
         setActiveNav("bnav-tags");
         const tag = params.get("tag");

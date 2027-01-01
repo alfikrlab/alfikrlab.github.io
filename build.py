@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import shutil
 from datetime import datetime, timezone
 from email.utils import format_datetime
 from urllib.parse import quote
@@ -9,6 +10,7 @@ from xml.sax.saxutils import escape
 SITE_URL = "https://lab.alfikr.my.id"
 DATA_FILE = "data/posts.json"
 SETTINGS_FILE = "data/settings.json"
+TEMPLATE_FILE = "index.html"
 SITEMAP_FILE = "sitemap.xml"
 ROBOTS_FILE = "robots.txt"
 FEED_FILE = "feed.xml"
@@ -27,6 +29,10 @@ MONTH_MAP = {
     "nov": 11, "november": 11,
     "des": 12, "desember": 12, "dec": 12, "december": 12,
 }
+
+
+def esc_attr(text):
+    return escape(str(text or ""), {'"': "&quot;"})
 
 
 def make_slug(text, fallback):
@@ -81,6 +87,70 @@ def load_settings():
     return cfg
 
 
+def replace_element_inner(html, elem_id, new_inner):
+    open_re = re.compile(r'<(div|main|section)\b[^>]*\bid="' + re.escape(elem_id) + r'"[^>]*>', re.I)
+    m = open_re.search(html)
+    if not m:
+        return html
+    tag = m.group(1).lower()
+    inner_start = m.end()
+    token_re = re.compile(rf"<(/?){tag}\b[^>]*>", re.I)
+    depth = 1
+    for tm in token_re.finditer(html, inner_start):
+        if tm.group(1) == "/":
+            depth -= 1
+            if depth == 0:
+                return html[:inner_start] + new_inner + html[tm.start():]
+        elif not tm.group(0).rstrip().endswith("/>"):
+            depth += 1
+    return html
+
+
+def render_static_html(template, item, site_name):
+    full_title = f"{item['title']} — {site_name}"
+    url = f"{SITE_URL}/{item['prefix']}/{quote(item['slug'], safe='-')}/"
+    og_type = "website" if item["is_page"] else "article"
+    desc = item["excerpt"] or item["title"]
+
+    out = re.sub(
+        r'<meta\s+charset="UTF-8"\s*/?>',
+        lambda m: m.group(0) + '\n  <base href="/" />',
+        template,
+        count=1,
+        flags=re.I,
+    )
+    out = re.sub(r"<title>[\s\S]*?</title>", lambda _m: f"<title>{escape(full_title)}</title>", out, count=1, flags=re.I)
+    repls = [
+        (r'<meta\s+name="description"\s+content="[^"]*"\s*/?>', f'<meta name="description" content="{esc_attr(desc)}" />'),
+        (r'<link\s+rel="canonical"\s+href="[^"]*"\s*/?>', f'<link rel="canonical" href="{esc_attr(url)}" />'),
+        (r'<meta\s+property="og:type"\s+content="[^"]*"\s*/?>', f'<meta property="og:type" content="{og_type}" />'),
+        (r'<meta\s+property="og:title"\s+content="[^"]*"\s*/?>', f'<meta property="og:title" content="{esc_attr(full_title)}" />'),
+        (r'<meta\s+property="og:description"\s+content="[^"]*"\s*/?>', f'<meta property="og:description" content="{esc_attr(desc)}" />'),
+        (r'<meta\s+property="og:url"\s+content="[^"]*"\s*/?>', f'<meta property="og:url" content="{esc_attr(url)}" />'),
+        (r'<meta\s+name="twitter:title"\s+content="[^"]*"\s*/?>', f'<meta name="twitter:title" content="{esc_attr(full_title)}" />'),
+        (r'<meta\s+name="twitter:description"\s+content="[^"]*"\s*/?>', f'<meta name="twitter:description" content="{esc_attr(desc)}" />'),
+    ]
+    for pat, rep in repls:
+        out = re.sub(pat, lambda _m, r=rep: r, out, count=1, flags=re.I)
+
+    out = re.sub(
+        r'(<[^>]*\bid="hero-section"[^>]*)(>)',
+        lambda m: m.group(0) if "style=" in m.group(1).lower() else m.group(1) + ' style="display:none;"' + m.group(2),
+        out,
+        count=1,
+        flags=re.I,
+    )
+
+    has_h1 = bool(re.search(r"<h1[^>]*>", item["content"], re.I))
+    h1_html = "" if has_h1 else f"<h1>{escape(item['title'])}</h1>"
+    article_html = (
+        '<div class="post-topbar"><a href="./" class="nav-pill-btn">‹ Beranda</a></div>'
+        f'<div class="post-card-wrap"><article class="post-content" id="labArticleBody">{h1_html}{item["content"]}</article></div>'
+    )
+    out = replace_element_inner(out, "app-content", article_html)
+    return out
+
+
 def generate_seo_files():
     if not os.path.exists(DATA_FILE):
         raise SystemExit(f"GAGAL: {DATA_FILE} tidak ditemukan.")
@@ -128,11 +198,13 @@ def generate_seo_files():
         if dt_mod and (latest_dt is None or dt_mod > latest_dt):
             latest_dt = dt_mod
 
+        content = str(p.get("content") or "")
         excerpt = str(p.get("excerpt") or "").strip()
-        if not excerpt and not is_page:
-            plain = strip_html(p.get("content"))
+        if not excerpt:
+            plain = strip_html(content)
             excerpt = plain[:157].rsplit(" ", 1)[0] + "..." if len(plain) > 160 else plain
-            print(f"PERINGATAN: excerpt kosong pada '{slug}', pakai potongan konten.")
+            if not is_page:
+                print(f"PERINGATAN: excerpt kosong pada '{slug}', pakai potongan konten.")
 
         entries.append({
             "idx": idx,
@@ -141,6 +213,7 @@ def generate_seo_files():
             "slug": slug,
             "title": title or slug,
             "excerpt": excerpt,
+            "content": content,
             "dt_pub": dt_pub,
             "dt_mod": dt_mod,
         })
@@ -148,12 +221,26 @@ def generate_seo_files():
     if duplicates:
         raise SystemExit("GAGAL: slug duplikat: " + ", ".join(duplicates))
 
+    rendered = 0
+    if os.path.exists(TEMPLATE_FILE):
+        with open(TEMPLATE_FILE, encoding="utf-8") as f:
+            template = f.read()
+        for folder in ("post", "page"):
+            if os.path.isdir(folder):
+                shutil.rmtree(folder)
+        for it in entries:
+            out_dir = os.path.join(it["prefix"], it["slug"])
+            os.makedirs(out_dir, exist_ok=True)
+            with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
+                f.write(render_static_html(template, it, settings["siteName"]))
+            rendered += 1
+
     home_lastmod = (latest_dt or today_dt).strftime("%Y-%m-%d")
     urls = [
         f"  <url>\n    <loc>{escape(SITE_URL)}/</loc>\n    <lastmod>{home_lastmod}</lastmod>\n    <priority>1.0</priority>\n  </url>"
     ]
     for it in entries:
-        loc = escape(f"{SITE_URL}/?{it['prefix']}={quote(it['slug'], safe='-')}")
+        loc = escape(f"{SITE_URL}/{it['prefix']}/{quote(it['slug'], safe='-')}/")
         lastmod = it["dt_mod"].strftime("%Y-%m-%d") if it["dt_mod"] else today_str
         prio = "0.9" if it["is_page"] else "0.8"
         urls.append(
@@ -185,7 +272,7 @@ def generate_seo_files():
     )
     rss_items = []
     for it in posts_only[:20]:
-        link = escape(f"{SITE_URL}/?post={quote(it['slug'], safe='-')}")
+        link = escape(f"{SITE_URL}/post/{quote(it['slug'], safe='-')}/")
         pub_tag = f"\n      <pubDate>{format_datetime(it['dt_pub'])}</pubDate>" if it["dt_pub"] else ""
         rss_items.append(
             "    <item>\n"
@@ -204,7 +291,7 @@ def generate_seo_files():
         f"    <title>{escape(settings['siteName'])}</title>\n"
         f"    <link>{escape(SITE_URL)}/</link>\n"
         f"    <description>{escape(settings['authorBio'])}</description>\n"
-        "    <language>id</language>\n"
+        f"    <language>id</language>\n"
         f"    <lastBuildDate>{format_datetime(latest_dt or today_dt)}</lastBuildDate>\n"
         f'    <atom:link href="{escape(SITE_URL)}/{FEED_FILE}" rel="self" type="application/rss+xml" />\n'
         + "\n".join(rss_items)
@@ -214,7 +301,7 @@ def generate_seo_files():
     with open(FEED_FILE, "w", encoding="utf-8") as f:
         f.write(feed_xml)
 
-    print(f"SUKSES: {SITEMAP_FILE} ({len(urls)} URL), {ROBOTS_FILE}, & {FEED_FILE} ({len(rss_items)} post) berhasil dibuat!")
+    print(f"SUKSES: {rendered} halaman statis, {SITEMAP_FILE} ({len(urls)} URL), {ROBOTS_FILE}, & {FEED_FILE} ({len(rss_items)} post)!")
 
 
 if __name__ == "__main__":
